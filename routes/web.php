@@ -1,12 +1,14 @@
 <?php
 
 use App\Livewire\Master\Datagor;
+use App\Livewire\Master\Datalapangan;
 use App\Livewire\UserManagement;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
-Route::get('/users',UserManagement::class)->name('users');
+Route::get('/users', UserManagement::class)->name('users');
 
-Route::get('/datagor',Datagor::class)->name('datagor');
+Route::get('/datagor', Datagor::class)->name('datagor');
+Route::get('/datalapangan', Datalapangan::class)->name('datalap');

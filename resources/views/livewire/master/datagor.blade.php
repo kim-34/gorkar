@@ -112,7 +112,7 @@
         <div class="modal-dialog">
             <form class="modal-content" wire:submit="save">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ $userId ? 'Edit Gor' : 'Tambah Gor' }}</h5>
+                    <h5 class="modal-title">{{ $gorId ? 'Edit Gor' : 'Tambah Gor' }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
