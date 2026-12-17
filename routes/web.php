@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Master\Datagor;
 use App\Livewire\UserManagement;
 use Illuminate\Support\Facades\Route;
 
@@ -7,3 +8,5 @@ Route::get('/', function () {
     return view('welcome');
 });
 Route::get('/users',UserManagement::class)->name('users');
+
+Route::get('/datagor',Datagor::class)->name('datagor');
