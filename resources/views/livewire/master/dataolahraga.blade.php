@@ -28,7 +28,10 @@
                             <td>{{ $data->olahraga?->nama }}</td>
                             <td>{{ $data->jam_buka }} - {{ $data->jam_tutup }}</td>
                             <td>Rp. {{ $data->harga_per_jam }}</td>
-                            <td></td>
+                            <td>
+                                <div class="d-inline-flex align-items-center justify-content-center gap-1 flex-wrap">
+                                </div>
+                            </td>
                         </tr>
                     @empty
                         <tr>

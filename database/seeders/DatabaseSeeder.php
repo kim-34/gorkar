@@ -278,5 +278,29 @@ class DatabaseSeeder extends Seeder
                 'harga_beli', 'stok', 'punya_varian', 'aktif', 'useru', 'updated_at',
             ]
         );
+         DB::table('acara')->insert([
+            [
+                'kode' => 'ACR-001', 'kode_gor' => 'GOR-001', 'kode_olahraga' => 'badminton',
+                'judul' => 'Badminton Open Tournament', 'tanggal_acara' => now()->addDays(30)->toDateString(),
+                'deskripsi' => 'Turnamen ganda campuran, terbuka untuk umum. Total hadiah Rp5.000.000.',
+                'gambar_poster' => null, 'total_hadiah' => 5000000, 'biaya_pendaftaran' => null,
+                'diterbitkan' => true, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'ACR-002', 'kode_gor' => 'GOR-001', 'kode_olahraga' => 'tennis',
+                'judul' => 'Tennis Friendly Match', 'tanggal_acara' => now()->addDays(26)->toDateString(),
+                'deskripsi' => 'Sesi tanding santai untuk pemain level pemula–menengah.', 'gambar_poster' => null,
+                'total_hadiah' => null, 'biaya_pendaftaran' => null, 'diterbitkan' => true, 'useri' => 'SEEDER',
+                'useru' => 'SEEDER', 'created_at' => $now, 'updated_at' => $now,
+            ],
+            [
+                'kode' => 'ACR-003', 'kode_gor' => 'GOR-002', 'kode_olahraga' => 'table_tennis',
+                'judul' => 'Komunitas Tenis Meja Weekend', 'tanggal_acara' => now()->addDays(18)->toDateString(),
+                'deskripsi' => 'Main bareng komunitas, gratis untuk anggota terdaftar.', 'gambar_poster' => null,
+                'total_hadiah' => null, 'biaya_pendaftaran' => null, 'diterbitkan' => true, 'useri' => 'SEEDER',
+                'useru' => 'SEEDER', 'created_at' => $now, 'updated_at' => $now,
+            ],
+        ]);
     }
 }

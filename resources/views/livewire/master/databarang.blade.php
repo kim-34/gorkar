@@ -74,24 +74,27 @@
                             <td>Rp. {{ number_format($data->harga_beli, 0, ',', '.') }}</td>
                             <td>{{ $data->stok }}</td>
                             <td class="text-center">
-                                @if ($data->validasi == false)
-                                    <button class="btn btn-sm btn-success"
-                                        wire:click="validasimodal('{{ $data->kode }}')"><i
-                                            class="bi bi-check"></i></button>
-                                @endif
+                                <div class="d-inline-flex align-items-center justify-content-center gap-1 flex-wrap">
+                                    @if ($data->validasi == false)
+                                        <button class="btn btn-sm btn-success"
+                                            wire:click="validasimodal('{{ $data->kode }}')"><i
+                                                class="bi bi-check"></i></button>
+                                    @endif
 
-                                <button class="btn btn-sm btn-info" wire:click="detaildata('{{ $data->kode }}')"><i
-                                        class="bi bi-eye"></i></button>
-                                @if ($data->validasi == false)
-                                    <button class="btn btn-sm btn-warning" wire:click="edit('{{ $data->kode }}')"><i
-                                            class="bi bi-pencil"></i></button>
-                                @endif
+                                    <button class="btn btn-sm btn-info"
+                                        wire:click="detaildata('{{ $data->kode }}')"><i
+                                            class="bi bi-eye"></i></button>
+                                    @if ($data->validasi == false)
+                                        <button class="btn btn-sm btn-warning"
+                                            wire:click="edit('{{ $data->kode }}')"><i
+                                                class="bi bi-pencil"></i></button>
+                                    @endif
 
-                                <button type="button" class="btn btn-sm btn-danger"
-                                    wire:click="voidmodal('{{ $data->kode }}')">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-
+                                    <button type="button" class="btn btn-sm btn-danger"
+                                        wire:click="voidmodal('{{ $data->kode }}')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     @empty
