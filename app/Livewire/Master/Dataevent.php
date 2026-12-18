@@ -14,7 +14,7 @@ use Livewire\WithPagination;
 
 class Dataevent extends Component
 {
-    use WithPagination,WithFileUploads;
+    use WithPagination, WithFileUploads;
     #[Locked]
     public ?string $kode = null;
     #[Locked]
@@ -191,11 +191,19 @@ class Dataevent extends Component
             ->when(filled($this->kodeolahraga), function ($q) {
                 $q->where('kode_olahraga', $this->kodeolahraga);
             })
-            ->when($this->search, function ($q) {
-                $q->where('tanggal_acara', 'like', '%' . $this->search . '%')
-                    ->orWhere('judul', 'like', '%' . $this->search . '%')
-                    ->orWhere('deskripsi', 'like', '%' . $this->search . '%')
-                    ->orWhere('kode', 'like', '%' . $this->search . '%');
+            // ->when($this->search, function ($q) {
+            //     $q->where('tanggal_acara', 'like', '%' . $this->search . '%')
+            //         ->orWhere('judul', 'like', '%' . $this->search . '%')
+            //         ->orWhere('deskripsi', 'like', '%' . $this->search . '%')
+            //         ->orWhere('kode', 'like', '%' . $this->search . '%');
+            // })
+            ->when(filled($this->search), function ($qq) {
+                $qq->where(function ($q) {
+                    $q->where('tanggal_acara', 'like', '%' . $this->search . '%')
+                        ->orWhere('judul', 'like', '%' . $this->search . '%')
+                        ->orWhere('deskripsi', 'like', '%' . $this->search . '%')
+                        ->orWhere('kode', 'like', '%' . $this->search . '%');
+                });
             })
             ->latest()
             ->paginate(10);
