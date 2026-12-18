@@ -89,12 +89,15 @@
                                 @endif
                             </td> --}}
                             <td class="text-center">
-                                <button class="btn btn-sm btn-info" wire:click="showdata({{ $data->id }})"><i
-                                        class="bi bi-eye"></i></button>
-                                <button class="btn btn-sm btn-warning" wire:click="edit({{ $data->id }})"><i
-                                        class="bi bi-pencil"></i></button>
-                                <button class="btn btn-sm btn-danger" wire:click="voiddatamodal({{ $data->id }})"><i
-                                        class="bi bi-trash"></i></button>
+                                <div class="d-inline-flex align-items-center justify-content-center gap-1 flex-wrap">
+                                    <button class="btn btn-sm btn-info" wire:click="showdata({{ $data->id }})"><i
+                                            class="bi bi-eye"></i></button>
+                                    <button class="btn btn-sm btn-warning" wire:click="edit({{ $data->id }})"><i
+                                            class="bi bi-pencil"></i></button>
+                                    <button class="btn btn-sm btn-danger"
+                                        wire:click="voiddatamodal({{ $data->id }})"><i
+                                            class="bi bi-trash"></i></button>
+                                </div>
                             </td>
                         </tr>
                     @empty

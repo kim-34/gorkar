@@ -18,7 +18,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'harga_beli',
     'stok',
     'punya_varian',
-    'aktif'
+    'aktif',
+    'void',
+    'validasi'
 ])]
 class Modeldatabarang extends Model
 {

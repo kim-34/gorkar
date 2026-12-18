@@ -23,6 +23,8 @@ return new class extends Migration
             $table->boolean('aktif')->default(true);
             $table->string('useri', 30)->nullable();   // kode pengguna/admin yang menginput data
             $table->string('useru', 30)->nullable();    // kode pengguna/admin yang terakhir mengubah data
+            $table->boolean('void')->default(false);    // kode pengguna/admin yang terakhir mengubah data
+            $table->boolean('validasi')->nullable();    // kode pengguna/admin yang terakhir mengubah data
             $table->timestamps();
             $table->foreign('kode_gor')->references('kode')->on('gor')->cascadeOnUpdate();
             $table->foreign('kode_olahraga')->references('kode')->on('olahraga')->cascadeOnUpdate();

@@ -1,6 +1,9 @@
 <?php
 
+use App\Livewire\Master\Databarang;
+use App\Livewire\Master\Dataevent;
 use App\Livewire\Master\Datagor;
+use App\Livewire\Master\Dataklub;
 use App\Livewire\Master\Datalapangan;
 use App\Livewire\UserManagement;
 use Illuminate\Support\Facades\Route;
@@ -12,3 +15,6 @@ Route::get('/users', UserManagement::class)->name('users');
 
 Route::get('/datagor', Datagor::class)->name('datagor');
 Route::get('/datalapangan', Datalapangan::class)->name('datalap');
+Route::get('/databarang', Databarang::class)->name('databarang');
+Route::get('/dataevent', Dataevent::class)->name('dataevent');
+Route::get('/dataklub', Dataklub::class)->name('dataklub');
