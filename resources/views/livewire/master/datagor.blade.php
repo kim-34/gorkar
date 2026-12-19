@@ -111,50 +111,7 @@
 
         {{ $datagor->links() }}
     </div>
-    <div class="modal fade" id="userModal" tabindex="-1" wire:ignore.self>
-        <div class="modal-dialog">
-            <form class="modal-content" wire:submit="save">
-                <div class="modal-header">
-                    <h5 class="modal-title">{{ $gorId ? 'Edit Gor' : 'Tambah Gor' }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
 
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Nama</label>
-                        <input type="text" class="form-control @error('name') is-invalid @enderror"
-                            wire:model="name">
-                        @error('name')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" class="form-control @error('email') is-invalid @enderror"
-                            wire:model="email">
-                        @error('email')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Password</label>
-                        <input type="password" class="form-control @error('password') is-invalid @enderror"
-                            wire:model="password">
-                        @error('password')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save">
-                        Simpan
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
     <div class="modal fade" id="gorModal" tabindex="-1" wire:ignore.self>
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <form class="modal-content" wire:submit="save">

@@ -75,6 +75,11 @@ class Datalapangan extends Component
         ];
     }
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
 
     public function viewmodal(): void
     {
@@ -130,8 +135,9 @@ class Datalapangan extends Component
         $this->dispatch('show-lap-modal');
     }
 
-    public function detaildata(string $kode):void{
-        $data=Modeldatalapangan::where('kode',$kode)->firstOrFail();
+    public function detaildata(string $kode): void
+    {
+        $data = Modeldatalapangan::where('kode', $kode)->firstOrFail();
         $this->kode = $kode;
         // $this->kode_olahraga = $data->kode_olahraga;
         $this->pilkodegor      = $data->kode_gor;
@@ -143,7 +149,7 @@ class Datalapangan extends Component
         $this->jam_buka        = $data->jam_buka ? substr($data->jam_buka, 0, 5) : null;
         $this->jam_tutup       = $data->jam_tutup ? substr($data->jam_tutup, 0, 5) : null;
         $this->aktif = $data->aktif;
-         $this->dispatch('show-detail-modal');
+        $this->dispatch('show-detail-modal');
     }
 
     //

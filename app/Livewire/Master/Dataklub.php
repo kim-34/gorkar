@@ -4,7 +4,7 @@ namespace App\Livewire\Master;
 
 use App\Models\Modeldatagor;
 use App\Models\Modeldataklub;
-use App\Models\Modeldatalapangan;
+
 use App\Models\Modeldataolahraga;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
@@ -84,13 +84,13 @@ class Dataklub extends Component
         $this->resetForm();
         $this->dispatch('show-klub-modal');
     }
-    public function validasimodal($kode): void
+    public function validasimodal(string $kode): void
     {
         $this->reset('voiddata');
         $this->validasidata = $kode;
         $this->dispatch('show-status-modal');
     }
-    public function voidmodal($kode): void
+    public function voidmodal(string $kode): void
     {
         $this->reset('validasidata');
         $this->voiddata = $kode;
@@ -117,7 +117,10 @@ class Dataklub extends Component
     {
         $this->validateOnly('foto');
     }
-
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
     public function save(): void
     {
         $validated = $this->validate();

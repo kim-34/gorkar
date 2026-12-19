@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * Data awal untuk skema berbahasa Indonesia (relasi antar tabel memakai kolom `kode`).
@@ -25,6 +26,7 @@ class DatabaseSeeder extends Seeder
     {
         DB::transaction(function () {
             $this->master();
+            $this->akunDemo();
         });
     }
 
@@ -640,6 +642,55 @@ class DatabaseSeeder extends Seeder
                 'useri' => 'SEEDER',
                 'useru' => 'SEEDER',
                 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ]);
+        
+    }
+
+    private function akunDemo(): void
+    {
+        $now = now();
+        $sandiAdmin = Hash::make('admin123');
+        $sandiPengguna = Hash::make('demo123');
+
+        // DB::table('admin')->insert([
+        //     // Super admin — akses semua GOR
+        //     [
+        //         'kode' => 'ADM-001', 'kode_gor' => null, 'nama' => 'Super Admin', 'email' => 'admin@gor.test',
+        //         'kata_sandi' => $sandiAdmin, 'peran' => 'super_admin', 'aktif' => true, 'token_ingat' => null,
+        //         'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now, 'updated_at' => $now,
+        //     ],
+        //     // Admin khusus GOR Prime Arena
+        //     [
+        //         'kode' => 'ADM-002', 'kode_gor' => 'GOR-002', 'nama' => 'Admin Prime Arena',
+        //         'email' => 'admin.prime@gor.test', 'kata_sandi' => $sandiAdmin, 'peran' => 'venue_admin',
+        //         'aktif' => true, 'token_ingat' => null, 'useri' => 'SEEDER', 'useru' => 'SEEDER',
+        //         'created_at' => $now, 'updated_at' => $now,
+        //     ],
+        // ]);
+
+        DB::table('pengguna')->insert([
+            [
+                'kode' => 'PGN-001', 'nama' => 'Budi Santoso', 'email' => 'demo@gor.test',
+                'telepon' => '081234567890', 'kata_sandi' => $sandiPengguna, 'email_terverifikasi_pada' => $now,
+                'token_ingat' => null, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'PGN-002', 'nama' => 'Siti Rahayu', 'email' => 'siti@gor.test', 'telepon' => '081298765432',
+                'kata_sandi' => $sandiPengguna, 'email_terverifikasi_pada' => $now, 'token_ingat' => null,
+                'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now, 'updated_at' => $now,
+            ],
+            [
+                'kode' => 'PGN-003', 'nama' => 'Andi Wijaya', 'email' => 'andi@gor.test', 'telepon' => '081211112222',
+                'kata_sandi' => $sandiPengguna, 'email_terverifikasi_pada' => $now, 'token_ingat' => null,
+                'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now, 'updated_at' => $now,
+            ],
+            [
+                'kode' => 'PGN-004', 'nama' => 'Rina Kartika', 'email' => 'rina@gor.test',
+                'telepon' => '081233334444', 'kata_sandi' => $sandiPengguna, 'email_terverifikasi_pada' => $now,
+                'token_ingat' => null, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now,
                 'updated_at' => $now,
             ],
         ]);
