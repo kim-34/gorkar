@@ -126,6 +126,10 @@ class Databarang extends Component
         $this->dispatch('show-detail-modal');
     }
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
     public function refreshdata(): void
     {
         $this->resetPage();

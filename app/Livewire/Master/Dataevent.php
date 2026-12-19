@@ -149,7 +149,10 @@ class Dataevent extends Component
     {
         $this->resetPage();
     }
-
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
     public function validasimodal($kode): void
     {
         $this->reset('voiddata');

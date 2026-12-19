@@ -64,6 +64,10 @@ class Datagor extends Component
         $this->resetValidation();
         $this->formKey++;
     }
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
 
     //rules
     protected function rules(): array
