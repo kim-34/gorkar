@@ -14,12 +14,13 @@ return new class extends Migration
             $table->string('kode', 30)->unique();
             $table->string('nama', 100)->unique();
             $table->string('kata_sandi');
-            $table->string('ref_mkaryawan', 17);
-            $table->string('role', 30);
+            $table->string('ref_mkaryawan', 17)->nullable();
+            $table->string('role', 30)->nullable();
             $table->boolean('aktif')->default(true);
             $table->string('token_ingat', 100)->nullable();
-            $table->string('useri', 30)->nullable();   // kode pengguna/admin yang menginput data
-            $table->string('useru', 30)->nullable();    // kode pengguna/admin yang terakhir mengubah data
+            $table->string('useri', 30)->nullable();
+            $table->string('useru', 30)->nullable();
+            $table->boolean('void')->nullable();
             $table->timestamps();
 
             $table->foreign('ref_mkaryawan')->references('nik')->on('mkaryawan')->cascadeOnUpdate();

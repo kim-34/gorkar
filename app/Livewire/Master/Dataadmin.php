@@ -3,6 +3,7 @@
 namespace App\Livewire\Master;
 
 use App\Models\Modeldataadmin;
+use App\Models\Modeldatakaryawan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -29,15 +30,26 @@ class Dataadmin extends Component
     public ?string $validasidata = null;
     public $search = '';
 
+    public ?Modeldataadmin $detail=null;
+
+    public array $datarole=[
+        ['kode'=>'admin','nama'=>'Admin'],
+        ['kode'=>'superadmin','nama'=>'SuperAdmin'],
+    ];
+    public ?string $pilihrole=null;
+
     public function resetForm(): void
     {
         $this->reset([
             'nama',
             'kata_sandi',
             'ref_mkaryawan',
-            'role',
+            'pilihrole'
         ]);
         $this->resetValidation();
+        $this->detail=null;
+        $this->pilihrole=null;
+        $this->kode=null;
         $this->formkey++;
     }
     public function rules(): array
@@ -50,8 +62,8 @@ class Dataadmin extends Component
                 Rule::unique('admin', 'nama')->ignore($this->kode, 'kode')
             ],
             'kata_sandi' => [$this->kode ? 'nullable' : 'required', 'string', 'min:6'],
-            'ref_mkaryawan' => ['nullable', 'string', 'max:255'],
-            'role' => ['nullable', 'string'],
+            'ref_mkaryawan' => ['required', 'string', 'max:255'],
+            'pilihrole' => ['required', 'string'],
         ];
     }
     public function updatingSearch(): void
@@ -62,7 +74,7 @@ class Dataadmin extends Component
     {
         $this->resetPage();
     }
-    public function viewaddmodal(): void
+    public function viewmodaladd(): void
     {
         $this->resetForm();
         $this->dispatch('show-admin-modal');
@@ -87,14 +99,16 @@ class Dataadmin extends Component
     {
         $valid = $this->validate();
         $data = [
-            'nama'
+            'nama'=>$valid['nama'],
+            'role'=>$valid['pilihrole'],
+            'ref_mkaryawan'=>$valid['ref_mkaryawan'],
         ];
         if ($this->kode) {
             if (filled($valid['kata_sandi'])) {
-                $data['kata_sandi']::Hash::make($valid['kata_sandi']);
+                $data['kata_sandi'] = Hash::make($valid['kata_sandi']);
             }
-            $data = Modeldataadmin::where('kode', $this->kode);
-            $data->update($data);
+            $res = Modeldataadmin::where('kode', $this->kode);
+            $res->update($data);
         } else {
             $data['kode'] = 'ADM-' . strtoupper(Str::random(6));
             $data['kata_sandi'] = Hash::make($valid['kata_sandi']);
@@ -104,6 +118,24 @@ class Dataadmin extends Component
         $this->dispatch('hide-admin-modal');
         $this->resetForm();
         session()->flash('success', 'Data Berhasil Disimpan');
+    }
+
+    public function edit(string $kode):void
+    {
+        $data=Modeldataadmin::where('kode',$kode)->firstOrFail();
+        $this->kode=$kode;
+        $this->nama=$data->nama;
+        $this->ref_mkaryawan=$data->ref_mkaryawan;
+        $this->pilihrole=$data->role;
+        $this->dispatch('show-admin-modal');
+    }
+    public function detaildata(string $kode):void{
+        $this->detail=Modeldataadmin::where('kode',$kode)->firstOrFail();
+        $this->dispatch('show-detail-modal');
+    }
+
+    public function updatedSearch():void{
+        $this->resetPage();
     }
 
     public function render()
@@ -120,7 +152,13 @@ class Dataadmin extends Component
             ->paginate(10);
         return view(
             'livewire.master.dataadmin',
-            ['dataadmin' => $dataadmin]
+            [
+                'dataadmin' => $dataadmin,
+                'datakaryawan'=>Modeldatakaryawan::where(function ($q) {
+                    $q->where('void', false)
+                        ->orWhere('void', null);
+                })->get()
+            ]
         )->layout('layouts.app');
     }
 }

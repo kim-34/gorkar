@@ -24,6 +24,7 @@ return new class extends Migration
             $table->string('phone', '20')->nullable();
             $table->date('tglmasuk')->nullable();
             $table->date('tglangkat')->nullable();
+            $table->boolean('void')->nullable();
             $table->timestamps();
         });
     }

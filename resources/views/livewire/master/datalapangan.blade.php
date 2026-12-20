@@ -122,7 +122,7 @@
                                 wire:model="pilkodegor" required>
                                 <option value="">-- Pilih Gor --</option>
                                 @foreach ($datagor as $item)
-                                    <option value="{{ $item->kode }}">{{ $item->kode }} - {{ $item->nama }}
+                                    <option value="{{ $item->kode }}"> {{ $item->nama }}
                                     </option>
                                 @endforeach
                             </select>

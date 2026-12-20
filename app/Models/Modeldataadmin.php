@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Table('admin')]
 #[Fillable([
+    'id',
     'kode',
     'nama',
     'kata_sandi',
@@ -20,8 +21,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Modeldataadmin extends Model
 {
-    // public function karyawan():BelongsTo
-    // {
-    //     return $this->belongsTo();
-    // }
+    public function karyawan():BelongsTo
+    {
+        return $this->belongsTo(
+            Modeldatakaryawan::class,
+            'ref_mkaryawan',
+            'nik'
+        );
+    }
 }

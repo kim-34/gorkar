@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Master\Dataadmin;
 use App\Livewire\Master\Databarang;
 use App\Livewire\Master\Dataevent;
 use App\Livewire\Master\Datagor;
@@ -20,3 +21,4 @@ Route::get('/databarang', Databarang::class)->name('databarang');
 Route::get('/dataevent', Dataevent::class)->name('dataevent');
 Route::get('/dataklub', Dataklub::class)->name('dataklub');
 Route::get('/datamember', Datamember::class)->name('datamember');
+Route::get('/dataadmin', Dataadmin::class)->name('dataadmin');

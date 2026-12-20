@@ -108,7 +108,8 @@
         {{ $databarang->links() }}
     </div>
 
-    <div class="modal fade" id="barangModal" tabindex="-1" wire:ignore.self>
+    <div class="modal fade" id="barangModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+        wire:ignore.self>
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <form class="modal-content" wire:submit="save">
                 <div class="modal-header">
