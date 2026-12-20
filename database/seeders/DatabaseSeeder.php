@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
         DB::transaction(function () {
             $this->master();
             $this->akunDemo();
+            $this->transaksi();
         });
     }
 
@@ -733,6 +734,68 @@ class DatabaseSeeder extends Seeder
                 'kode' => 'PGN-004', 'nama' => 'Rina Kartika', 'email' => 'rina@gor.test',
                 'telepon' => '081233334444', 'kata_sandi' => $sandiPengguna, 'email_terverifikasi_pada' => $now,
                 'token_ingat' => null, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ]);
+    }
+    private function transaksi():void
+    {
+        $now = now();
+        DB::table('pesanan_barang')->insert([
+            // Budi — 2 raket badminton dewasa + 1 shuttlecock (sewa)
+            [
+                'kode' => 'PSB-0001', 'kode_pengguna' => 'PGN-001', 'kode_gor' => 'GOR-001', 'total_harga' => 55000,
+                'status' => 'pending', 'dibatalkan_pada' => null, 'useri' => 'PGN-001', 'useru' => 'PGN-001',
+                'created_at' => $now, 'updated_at' => $now,
+            ],
+            // Siti — beli 1 tube shuttlecock
+            [
+                'kode' => 'PSB-0002', 'kode_pengguna' => 'PGN-002', 'kode_gor' => 'GOR-001', 'total_harga' => 45000,
+                'status' => 'completed', 'dibatalkan_pada' => null, 'useri' => 'PGN-002', 'useru' => 'PGN-002',
+                'created_at' => $now, 'updated_at' => $now,
+            ],
+            // Andi — dibatalkan
+            [
+                'kode' => 'PSB-0003', 'kode_pengguna' => 'PGN-003', 'kode_gor' => 'GOR-002', 'total_harga' => 48000,
+                'status' => 'cancelled', 'dibatalkan_pada' => $now, 'useri' => 'PGN-003', 'useru' => 'PGN-003',
+                'created_at' => $now, 'updated_at' => $now,
+            ],
+        ]);
+
+        DB::table('detail_pesanan_barang')->insert([
+            [
+                'kode' => 'DPB-0001', 'kode_pesanan_barang' => 'PSB-0001', 'kode_barang_sewa' => 'BRG-001',
+                'kode_varian_barang_sewa' => 'VAR-001', 'jenis_transaksi' => 'rent',
+                'nama_barang' => 'Sewa Raket Badminton (Dewasa)', 'harga_satuan' => 10000, 'jumlah' => 2,
+                'subtotal' => 20000, 'useri' => 'PGN-001', 'useru' => 'PGN-001', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'DPB-0002', 'kode_pesanan_barang' => 'PSB-0001', 'kode_barang_sewa' => 'BRG-002',
+                'kode_varian_barang_sewa' => null, 'jenis_transaksi' => 'rent',
+                'nama_barang' => 'Shuttlecock (tube isi 12)', 'harga_satuan' => 35000, 'jumlah' => 1,
+                'subtotal' => 35000, 'useri' => 'PGN-001', 'useru' => 'PGN-001', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'DPB-0003', 'kode_pesanan_barang' => 'PSB-0002', 'kode_barang_sewa' => 'BRG-002',
+                'kode_varian_barang_sewa' => null, 'jenis_transaksi' => 'purchase',
+                'nama_barang' => 'Shuttlecock (tube isi 12)', 'harga_satuan' => 45000, 'jumlah' => 1,
+                'subtotal' => 45000, 'useri' => 'PGN-002', 'useru' => 'PGN-002', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'DPB-0004', 'kode_pesanan_barang' => 'PSB-0003', 'kode_barang_sewa' => 'BRG-007',
+                'kode_varian_barang_sewa' => 'VAR-005', 'jenis_transaksi' => 'rent',
+                'nama_barang' => 'Sewa Raket Badminton (Dewasa)', 'harga_satuan' => 8000, 'jumlah' => 1,
+                'subtotal' => 8000, 'useri' => 'PGN-003', 'useru' => 'PGN-003', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'DPB-0005', 'kode_pesanan_barang' => 'PSB-0003', 'kode_barang_sewa' => 'BRG-008',
+                'kode_varian_barang_sewa' => null, 'jenis_transaksi' => 'purchase',
+                'nama_barang' => 'Shuttlecock (tube isi 12)', 'harga_satuan' => 40000, 'jumlah' => 1,
+                'subtotal' => 40000, 'useri' => 'PGN-003', 'useru' => 'PGN-003', 'created_at' => $now,
                 'updated_at' => $now,
             ],
         ]);
