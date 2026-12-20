@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Table('barang_sewa')]
 #[Fillable([
@@ -41,12 +42,12 @@ class Modeldatabarang extends Model
         );
     }
 
-    public function varian(): BelongsTo
+    public function varians(): HasMany
     {
-        return $this->belongsTo(
+        return $this->hasMany(
             Modelvarianbarang::class,
-            'kode',
-            'kode_barang_sewa'
+            'kode_barang_sewa',
+            'kode'
         );
     }
 }

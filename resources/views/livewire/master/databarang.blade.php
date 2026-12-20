@@ -113,7 +113,7 @@
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <form class="modal-content" wire:submit="save">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ $kode ? 'Edit Lapangan' : 'Tambah Lapangan' }}</h5>
+                    <h5 class="modal-title">{{ $kode ? 'Edit Barang' : 'Tambah Barang' }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
@@ -169,27 +169,96 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Harga Sewa</label>
-                            <input type="number" class="form-control @error('harga_sewa') is-invalid @enderror"
-                                wire:model="harga_sewa" required>
-                            @error('harga_sewa')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                        <div class="col-12 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="punyaVarian"
+                                    wire:model.live="punya_varian">
+                                <label class="form-check-label" for="punyaVarian">
+                                    Barang memiliki varian
+                                </label>
+                            </div>
                         </div>
+                        @if ($punya_varian)
+                            <div class="col-12 mb-3">
+                                <div class="alert alert-info py-2 mb-0">
+                                    Harga sewa dan stok diisi untuk setiap varian.
+                                </div>
+                            </div>
+                            @foreach ($varians as $index => $varian)
+                                <div class="col-12 mb-3" wire:key="varian-{{ $index }}">
+                                    <div class="border rounded p-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <strong>Varian {{ $index + 1 }}</strong>
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                wire:click="removeVarian({{ $index }})">
+                                                Hapus
+                                            </button>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-4 mb-2">
+                                                <label class="form-label">Nama Varian</label>
+                                                <input type="text"
+                                                    class="form-control @error('varians.' . $index . '.nama_varian') is-invalid @enderror"
+                                                    wire:model="varians.{{ $index }}.nama_varian">
+                                                @error('varians.' . $index . '.nama_varian')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                            <div class="col-md-4 mb-2">
+                                                <label class="form-label">Harga Sewa</label>
+                                                <input type="number" min="0" step="0.01"
+                                                    class="form-control @error('varians.' . $index . '.harga_sewa') is-invalid @enderror"
+                                                    wire:model="varians.{{ $index }}.harga_sewa">
+                                                @error('varians.' . $index . '.harga_sewa')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                            <div class="col-md-3 mb-2">
+                                                <label class="form-label">Stok</label>
+                                                <input type="number" min="0"
+                                                    class="form-control @error('varians.' . $index . '.stok') is-invalid @enderror"
+                                                    wire:model="varians.{{ $index }}.stok">
+                                                @error('varians.' . $index . '.stok')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                            @error('varians')
+                                <div class="col-12 mb-2 text-danger">{{ $message }}</div>
+                            @enderror
+                            <div class="col-12 mb-3">
+                                <button type="button" class="btn btn-outline-primary" wire:click="addVarian">
+                                    <i class="bi bi-plus-lg"></i> Tambah Varian
+                                </button>
+                            </div>
+                        @else
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Harga Sewa</label>
+                                <input type="number" min="0" step="0.01"
+                                    class="form-control @error('harga_sewa') is-invalid @enderror"
+                                    wire:model="harga_sewa">
+                                @error('harga_sewa')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Stok</label>
+                                <input type="number" min="0"
+                                    class="form-control @error('stok') is-invalid @enderror" wire:model="stok">
+                                @error('stok')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        @endif
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Harga Beli</label>
-                            <input type="number" class="form-control @error('harga_beli') is-invalid @enderror"
-                                wire:model="harga_beli" required>
+                            <input type="number" min="0" step="0.01"
+                                class="form-control @error('harga_beli') is-invalid @enderror"
+                                wire:model="harga_beli">
                             @error('harga_beli')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Stok</label>
-                            <input type="number" class="form-control @error('stok') is-invalid @enderror"
-                                wire:model="stok" required>
-                            @error('stok')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -301,6 +370,30 @@
                                 </td>
                             </tr>
                         </table>
+                        @if ($varians)
+                            <h6 class="mt-3">Daftar Varian</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Nama Varian</th>
+                                            <th>Harga Sewa</th>
+                                            <th>Stok</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($varians as $varian)
+                                            <tr>
+                                                <td>{{ $varian['nama_varian'] }}</td>
+                                                <td>Rp {{ number_format((float) $varian['harga_sewa'], 0, ',', '.') }}
+                                                </td>
+                                                <td>{{ $varian['stok'] }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
                     @else
                         <div class="text-muted text-center py-3">
                             Data belum dipilih.
