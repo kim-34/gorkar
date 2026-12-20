@@ -40,4 +40,13 @@ class Modeldatabarang extends Model
             'kode'
         );
     }
+
+    public function varian(): BelongsTo
+    {
+        return $this->belongsTo(
+            Modelvarianbarang::class,
+            'kode',
+            'kode_barang_sewa'
+        );
+    }
 }

@@ -525,6 +525,48 @@ class DatabaseSeeder extends Seeder
                 'updated_at',
             ]
         );
+        DB::table('varian_barang_sewa')->insert([
+            [
+                'kode' => 'VAR-001', 'kode_barang_sewa' => 'BRG-001', 'nama_varian' => 'Dewasa',
+                'harga_sewa' => 10000, 'stok' => 20, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'VAR-002', 'kode_barang_sewa' => 'BRG-001', 'nama_varian' => 'Anak-anak',
+                'harga_sewa' => 7000, 'stok' => 10, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'VAR-003', 'kode_barang_sewa' => 'BRG-003', 'nama_varian' => 'Dewasa',
+                'harga_sewa' => 15000, 'stok' => 12, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'VAR-004', 'kode_barang_sewa' => 'BRG-003', 'nama_varian' => 'Anak-anak',
+                'harga_sewa' => 10000, 'stok' => 6, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'VAR-005', 'kode_barang_sewa' => 'BRG-007', 'nama_varian' => 'Dewasa', 'harga_sewa' => 8000,
+                'stok' => 15, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now, 'updated_at' => $now,
+            ],
+            [
+                'kode' => 'VAR-006', 'kode_barang_sewa' => 'BRG-007', 'nama_varian' => 'Anak-anak',
+                'harga_sewa' => 6000, 'stok' => 8, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'VAR-007', 'kode_barang_sewa' => 'BRG-009', 'nama_varian' => 'Dewasa',
+                'harga_sewa' => 12000, 'stok' => 10, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'VAR-008', 'kode_barang_sewa' => 'BRG-009', 'nama_varian' => 'Anak-anak',
+                'harga_sewa' => 8000, 'stok' => 5, 'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ]);
+
         DB::table('acara')->insert([
             [
                 'kode' => 'ACR-001',
@@ -645,7 +687,7 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => $now,
             ],
         ]);
-        
+
     }
 
     private function akunDemo(): void
