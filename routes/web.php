@@ -7,6 +7,7 @@ use App\Livewire\Master\Datagor;
 use App\Livewire\Master\Dataklub;
 use App\Livewire\Master\Datalapangan;
 use App\Livewire\Master\Datamember;
+use App\Livewire\Transaksi\Transbarang;
 use App\Livewire\UserManagement;
 use Illuminate\Support\Facades\Route;
 
@@ -22,3 +23,4 @@ Route::get('/dataevent', Dataevent::class)->name('dataevent');
 Route::get('/dataklub', Dataklub::class)->name('dataklub');
 Route::get('/datamember', Datamember::class)->name('datamember');
 Route::get('/dataadmin', Dataadmin::class)->name('dataadmin');
+Route::get('/transaksibarang', Transbarang::class)->name('transbarang');
