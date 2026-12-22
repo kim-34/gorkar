@@ -8,7 +8,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Table('detail_pesanan_barang')]
-#[Fillable('*')]
+#[Fillable([
+    'kode',
+    'kode_pesanan_barang',
+    'kode_barang_sewa',
+    'kode_varian_barang_sewa',
+    'jenis_transaksi',
+    'nama_barang',
+    'harga_satuan',
+    'jumlah',
+    'subtotal',
+    'useri',
+    'useru',
+])]
 class Modeldetailpesanbarang extends Model
 {
     public function pesanan(): BelongsTo

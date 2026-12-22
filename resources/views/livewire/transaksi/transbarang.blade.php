@@ -38,12 +38,26 @@
                 </div>
             </div>
             <div class="col-md-auto">
-                <select class="form-select" wire:model.live="kodestatus">
-                    <option value="">-- Status Pembayaran --</option>
-                    @foreach ($status as $gor)
-                        <option value="{{ $gor['kode'] }}">{{ $gor['nama'] }}</option>
-                    @endforeach
-                </select>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <div class="input-group w-auto">
+                        <input type="date" class="form-control" wire:model.live="caritanggal"
+                            aria-label="Cari tanggal">
+                        @if ($caritanggal)
+                            <button type="button" class="btn btn-outline-secondary" wire:click="resetTanggal"
+                                title="Hapus tanggal">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        @endif
+                    </div>
+                    <select class="form-select w-auto" wire:model.live="kodestatus">
+                        <option value="">-- Status Pembayaran --</option>
+                        @foreach ($status as $gor)
+                            <option value="{{ $gor['kode'] }}">{{ $gor['nama'] }}</option>
+                        @endforeach
+                    </select>
+
+
+                </div>
             </div>
         </div>
         <div class="table-responsive">
@@ -51,6 +65,7 @@
                 <thead>
                     <tr>
                         <th>No</th>
+                        <th>Kode</th>
                         <th>Tanggal Pesan</th>
                         <th>Customer</th>
                         <th>Gor - Lapangan</th>
@@ -63,6 +78,7 @@
                     @forelse ($transbarang as $data)
                         <tr wire:key='transbarang-{{ $data->id }}'>
                             <td>{{ $transbarang->firstItem() + $loop->index }}</td>
+                            <td>{{ $data->kode ?? '-' }}</td>
                             <td>{{ $data->tanggal_pesanan ?? '-' }}</td>
                             <td>{{ $data->users->nama ?? '-' }}</td>
                             <td>{{ $data->gor->nama ?? '-' }}</td>
@@ -71,16 +87,24 @@
                             <td class="text-center">
                                 <div class="d-inline-flex align-items-center justify-content-center gap-1 flex-wrap">
 
-                                    <button class="btn btn-sm btn-info"
-                                        wire:click="detaildata('{{ $data->kode }}')"><i
-                                            class="bi bi-eye"></i></button>
+                                    @if (in_array($data->status, ['pending', 'ready']))
+                                        <button type="button" class="btn btn-sm btn-success"
+                                            wire:click="validasimodal('{{ $data->kode }}')" title="Validasi"><i
+                                                class="bi bi-check"></i></button>
+                                    @endif
+                                    <button class="btn btn-sm btn-info" wire:click="detaildata('{{ $data->kode }}')"
+                                        title="View"><i class="bi bi-eye"></i></button>
 
-                                    <button class="btn btn-sm btn-warning" wire:click="edit('{{ $data->kode }}')"><i
-                                            class="bi bi-pencil"></i></button>
+                                    @if (in_array($data->status, ['pending', 'ready']))
+                                        <button class="btn btn-sm btn-warning"
+                                            wire:click="edit('{{ $data->kode }}')"title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                    @endif
 
 
                                     <button type="button" class="btn btn-sm btn-danger"
-                                        wire:click="voidmodal('{{ $data->kode }}')">
+                                        wire:click="voidmodal('{{ $data->kode }}')" title="Void">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>
@@ -168,37 +192,35 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    @forelse ($pesanan as $data)
-                                                        @php
-                                                            $kode = data_get($data, 'kode');
-                                                            $nama = data_get($data, 'nama');
-                                                            $tipe = strtolower(
-                                                                (string) data_get($data, 'tipe', 'beli'),
-                                                            );
-                                                            $qty = (int) data_get($data, 'qty', 1);
-                                                            $harga = (int) data_get($data, 'harga', 0);
-                                                        @endphp
-                                                        <tr
-                                                            wire:key="pesanan-{{ $kode }}-{{ $tipe }}">
+                                                    @forelse ($pesanan as $item)
+                                                        <tr wire:key="pesanan-{{ $item['key'] }}">
                                                             <th scope="row">{{ $loop->iteration }}</th>
-                                                            <td>{{ $nama }}</td>
+                                                            <td>{{ $item['nama_barang'] }}</td>
                                                             <td>
                                                                 <span
-                                                                    class="badge {{ $tipe === 'sewa' ? 'text-bg-info' : 'text-bg-primary' }}">
-                                                                    {{ ucfirst($tipe) }}
+                                                                    class="badge {{ $item['jenis_transaksi'] === 'rent' ? 'text-bg-info' : 'text-bg-primary' }}">
+                                                                    {{ $item['jenis_transaksi'] === 'rent' ? 'Sewa' : 'Beli' }}
                                                                 </span>
                                                             </td>
-                                                            <td class="text-center">{{ $qty }}</td>
+                                                            <td class="text-center text-nowrap">
+                                                                <button type="button"
+                                                                    class="btn btn-sm btn-outline-secondary"
+                                                                    wire:click="kurangiQty('{{ $item['key'] }}')"
+                                                                    @disabled($item['jumlah'] <= 1)>−</button>
+
+                                                                <span class="mx-2">{{ $item['jumlah'] }}</span>
+
+                                                                <button type="button"
+                                                                    class="btn btn-sm btn-outline-secondary"
+                                                                    wire:click="tambahQty('{{ $item['key'] }}')">+</button>
+                                                            </td>
                                                             <td class="text-end">Rp
-                                                                {{ number_format($harga, 0, ',', '.') }}</td>
+                                                                {{ number_format($item['harga_satuan'], 0, ',', '.') }}
+                                                            </td>
                                                             <td class="text-end text-nowrap">
-                                                                <button type="button" class="btn btn-sm btn-warning"
-                                                                    wire:click="editItem('{{ $kode }}', '{{ $tipe }}')">
-                                                                    Edit
-                                                                </button>
                                                                 <button type="button" class="btn btn-sm btn-danger"
-                                                                    wire:click="hapusItem('{{ $kode }}', '{{ $tipe }}')"
-                                                                    wire:confirm="Hapus {{ $nama }} dari daftar pesanan?">
+                                                                    wire:click="hapusItem('{{ $item['key'] }}')"
+                                                                    wire:confirm="Hapus {{ $item['nama_barang'] }} dari daftar pesanan?">
                                                                     Hapus
                                                                 </button>
                                                             </td>
@@ -219,7 +241,8 @@
 
                         </div>
                         <div class="col-md-6 mb-3">
-                            <h4>Total Pesanan : <span>Rp.xxxx</span></h4>
+                            <h4>Total Pesanan : <span>Rp
+                                    {{ number_format(collect($pesanan)->sum('subtotal'), 0, ',', '.') }}</span></h4>
                         </div>
                     </div>
                 </div>
@@ -250,7 +273,9 @@
                     <div class="modal-body">
                         <input type="text" class="form-control mb-3" placeholder="Cari nama barang..."
                             x-ref="cari" wire:model.live.debounce.300ms="cariBarang">
-
+                        @error('stok')
+                            <div class="alert alert-danger py-2">{{ $message }}</div>
+                        @enderror
                         <div class="list-group">
                             @php $listBarang = $this->databarang; @endphp
 
@@ -272,22 +297,14 @@
                                                 ,{{ $barang->satuan }}
                                             @endif)
                                         </small>
-                                        @if ($barang->punya_varian)
-                                            <button type="button" class="btn btn-sm btn-outline-primary"
-                                                wire:click="addchart('{{ $barang->varian_kode }}', 'sewa', '{{ $barang->varian_kode }}')">
-                                                Sewa
-                                            </button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                            wire:click="addchart('{{ $barang->kode }}', 'rent', '{{ $barang->varian_kode }}')">
+                                            Sewa
+                                        </button>
+
+                                        @if ($barang->harga_beli)
                                             <button type="button" class="btn btn-sm btn-primary"
-                                                wire:click="addchart('{{ $barang->varian_kode }}', 'beli', '{{ $barang->varian_kode }}')">
-                                                Beli
-                                            </button>
-                                        @else
-                                            <button type="button" class="btn btn-sm btn-outline-primary"
-                                                wire:click="addchart('{{ $barang->kode }}', 'sewa', '{{ $barang->varian_kode }}')">
-                                                Sewa
-                                            </button>
-                                            <button type="button" class="btn btn-sm btn-primary"
-                                                wire:click="addchart('{{ $barang->kode }}', 'beli', '{{ $barang->varian_kode }}')">
+                                                wire:click="addchart('{{ $barang->kode }}', 'purchase', '{{ $barang->varian_kode }}')">
                                                 Beli
                                             </button>
                                         @endif
@@ -320,6 +337,8 @@
                 <div class="modal-body">
                     @if ($voiddata)
                         <p>Apakah Anda yakin ingin menghapus data ini?</p>
+                    @elseif ($validasiData)
+                        <p>Apakah Anda yakin ingin memvalidasi data ini?</p>
                     @endif
                 </div>
 
@@ -334,24 +353,82 @@
                             Void
                         </button>
                     @endif
+                    @if ($validasiData)
+                        <button type="button" class="btn btn-success" wire:click="prosesvalidasi"
+                            wire:loading.attr="disabled" wire:target="prosesvalidasi">
+                            Validasi
+                        </button>
+                    @endif
                 </div>
 
             </div>
         </div>
     </div>
 
-    {{-- <div class="modal fade" id='databarangModal' tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
-        wire:ignore.self>
+    <div class="modal fade" id="detailModal" tabindex="-1" wire:ignore.self>
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
-            <form class="modal-content" wire:submit='addchart'>
+            <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Cari Data Barang</h5>
-                    <button type="button" class="btn btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title">Detail Transaksi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body"></div>
-            </form>
+
+                <div class="modal-body">
+                    @if ($this->detail)
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6"><strong>Kode:</strong> {{ $this->detail->kode }}</div>
+                            <div class="col-md-6"><strong>Tanggal:</strong>
+                                {{ $this->detail->tanggal_pesanan ?? '-' }}</div>
+                            <div class="col-md-6"><strong>Member:</strong> {{ $this->detail->users->nama ?? '-' }}
+                            </div>
+                            <div class="col-md-6"><strong>GOR:</strong> {{ $this->detail->gor->nama ?? '-' }}</div>
+                            <div class="col-md-6"><strong>Status:</strong> {{ ucfirst($this->detail->status) }}</div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Barang</th>
+                                        <th>Jenis</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Harga</th>
+                                        <th class="text-end">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($this->detail->detail_pesanan as $d)
+                                        <tr wire:key="detail-{{ $d->id }}">
+                                            <td>{{ $loop->iteration }}</td>
+                                            <td>{{ $d->nama_barang }}</td>
+                                            <td>{{ $d->jenis_transaksi === 'rent' ? 'Sewa' : 'Beli' }}</td>
+                                            <td class="text-center">{{ $d->jumlah }}</td>
+                                            <td class="text-end">Rp {{ number_format($d->harga_satuan, 0, ',', '.') }}
+                                            </td>
+                                            <td class="text-end">Rp {{ number_format($d->subtotal, 0, ',', '.') }}
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="5" class="text-end">Total</th>
+                                        <th class="text-end">Rp
+                                            {{ number_format($this->detail->total_harga, 0, ',', '.') }}</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
         </div>
-    </div> --}}
+    </div>
 
 
 
