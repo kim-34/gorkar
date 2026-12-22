@@ -689,6 +689,26 @@ class DatabaseSeeder extends Seeder
             ],
         ]);
 
+        $menu = [
+            // kode, kode_gor, nama, kategori, harga
+            ['MNU-001', 'GOR-001', 'Kopi Susu Gula Aren', 'Minuman', 18000],
+            ['MNU-002', 'GOR-001', 'Pisang Goreng Keju', 'Snack', 22000],
+            ['MNU-003', 'GOR-001', 'Nasi Ayam Geprek', 'Makanan', 28000],
+            ['MNU-004', 'GOR-002', 'Es Teh Tarik', 'Minuman', 12000],
+            ['MNU-005', 'GOR-002', 'Kentang Goreng', 'Snack', 20000],
+        ];
+
+        DB::table('menu_kafe')->insert(array_map(fn (array $m) => [
+            'kode' => $m[0],
+            'kode_gor' => $m[1],
+            'nama' => $m[2],
+            'kategori' => $m[3],
+            'harga' => $m[4],
+            'foto' => null,
+            'tersedia' => true,
+            'useri' => 'SEEDER',
+            'useru' => 'SEEDER',
+        ], $menu));
     }
 
     private function akunDemo(): void
