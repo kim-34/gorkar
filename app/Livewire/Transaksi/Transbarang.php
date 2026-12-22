@@ -7,6 +7,7 @@ use App\Models\Modeldatagor;
 use App\Models\Modeldatalapangan;
 use App\Models\Modeldatamember;
 use App\Models\Modelpesanbarang;
+use App\Models\Modelvarianbarang;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -153,11 +154,40 @@ class Transbarang extends Component
 
     #[Computed]
     public function databarang()
+{
+    $varianTable = (new Modelvarianbarang())->getTable(); // ganti Modelvarian sesuai nama class model Anda
+
+    return Modeldatabarang::query()
+        ->leftJoin($varianTable, "{$varianTable}.kode_barang_sewa", '=', 'barang_sewa.kode')
+        ->select(
+            'barang_sewa.kode',
+            'barang_sewa.kode_gor',
+            'barang_sewa.nama',
+            'barang_sewa.stok',
+            'barang_sewa.satuan',
+            'barang_sewa.satuan',
+            'barang_sewa.harga_beli',
+            'barang_sewa.harga_sewa',
+            "{$varianTable}.kode as varian_kode",
+            "{$varianTable}.kode_barang_sewa",
+            "{$varianTable}.nama_varian",
+            "{$varianTable}.stok as varian_stok",
+            "{$varianTable}.harga_sewa AS varian_harga_sewa",
+        )
+        ->where(function ($q) use ($varianTable) {
+            $q->where('barang_sewa.nama', 'like', '%' . $this->cariBarang . '%')
+                ->orWhere("{$varianTable}.nama_varian", 'ilike', '%' . $this->cariBarang . '%');
+        })
+        ->when(filled($this->kodegor), function ($q) {
+            $q->where('barang_sewa.kode_gor', $this->kodegor);
+        })
+        ->orderBy('barang_sewa.nama')
+        ->orderBy("{$varianTable}.nama_varian")
+        ->paginate(10, pageName: 'caribarangPage');
+}
+    public function updatingCariBarang(): void
     {
-        return Modeldatabarang::query()
-            ->select('kode', 'nama')
-            ->where('nama', 'like', '%' . $this->cariBarang . '%')
-            ->paginate(2);
+        $this->resetPage(pageName:'caribarangPage');
     }
 
     public function addchart(string $kode): void
@@ -168,6 +198,9 @@ class Transbarang extends Component
             'kode' => $barang->kode,
             'nama' => $barang->nama,
             'qty'  => ($this->pesanan[$kode]['qty'] ?? 0) + 1,
+            'harga' => $barang->harga_sewa,
+            'punya_varian' => $barang->punya_varian,
+            'varian_kode' => $barang->punya_varian ? null : null
         ];
 
         $this->dispatch('hide-barang-modal');

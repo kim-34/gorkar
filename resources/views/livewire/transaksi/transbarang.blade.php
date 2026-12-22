@@ -100,10 +100,10 @@
 
     <div class="modal fade" id="transbarang" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
         wire:ignore.self>
-        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable ">
             <form class="modal-content" wire:submit="save">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ $kode ? 'Edit Data Admin' : 'Tambah Data Admin' }}</h5>
+                    <h5 class="modal-title">{{ $kode ? 'Edit Transaksi' : 'Tambah Data Transaksi' }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
@@ -162,29 +162,54 @@
                                                         <th scope="col">#</th>
                                                         <th scope="col">Barang</th>
                                                         <th scope="col">Status</th>
-                                                        <th scope="col">Qty</th>
-                                                        <th scope="col">Harga</th>
+                                                        <th scope="col" class="text-center">Qty</th>
+                                                        <th scope="col" class="text-end">Harga</th>
                                                         <th scope="col" class="text-end">Aksi</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    @foreach ($pesanan as $data)
-                                                        <tr wire:key='"pesanan-{{ $data->kode }}'>
-                                                            <th scope="row">1</th>
-                                                            <td>{{ $data['nama'] }}</td>
-                                                            <td>--</td>
-                                                            <td>--</td>
-                                                            <td>--</td>
-                                                            <td>--</td>
-                                                            <td class="text-end">
-                                                                <button type="button"
-                                                                    class="btn btn-sm btn-warning">Edit</button>
-                                                                <button type="button"
-                                                                    class="btn btn-sm btn-danger">Hapus</button>
+                                                    @forelse ($pesanan as $data)
+                                                        @php
+                                                            $kode = data_get($data, 'kode');
+                                                            $nama = data_get($data, 'nama');
+                                                            $tipe = strtolower(
+                                                                (string) data_get($data, 'tipe', 'beli'),
+                                                            );
+                                                            $qty = (int) data_get($data, 'qty', 1);
+                                                            $harga = (int) data_get($data, 'harga', 0);
+                                                        @endphp
+                                                        <tr
+                                                            wire:key="pesanan-{{ $kode }}-{{ $tipe }}">
+                                                            <th scope="row">{{ $loop->iteration }}</th>
+                                                            <td>{{ $nama }}</td>
+                                                            <td>
+                                                                <span
+                                                                    class="badge {{ $tipe === 'sewa' ? 'text-bg-info' : 'text-bg-primary' }}">
+                                                                    {{ ucfirst($tipe) }}
+                                                                </span>
+                                                            </td>
+                                                            <td class="text-center">{{ $qty }}</td>
+                                                            <td class="text-end">Rp
+                                                                {{ number_format($harga, 0, ',', '.') }}</td>
+                                                            <td class="text-end text-nowrap">
+                                                                <button type="button" class="btn btn-sm btn-warning"
+                                                                    wire:click="editItem('{{ $kode }}', '{{ $tipe }}')">
+                                                                    Edit
+                                                                </button>
+                                                                <button type="button" class="btn btn-sm btn-danger"
+                                                                    wire:click="hapusItem('{{ $kode }}', '{{ $tipe }}')"
+                                                                    wire:confirm="Hapus {{ $nama }} dari daftar pesanan?">
+                                                                    Hapus
+                                                                </button>
                                                             </td>
                                                         </tr>
-                                                    @endforeach
-
+                                                    @empty
+                                                        <tr>
+                                                            <td colspan="6" class="text-center text-muted py-3">
+                                                                Belum ada barang di pesanan.
+                                                            </td>
+                                                        </tr>
+                                                    @endforelse
                                                 </tbody>
                                             </table>
                                         </div>
@@ -227,15 +252,54 @@
                             x-ref="cari" wire:model.live.debounce.300ms="cariBarang">
 
                         <div class="list-group">
-                            @forelse ($this->databarang as $barang)
-                                <button type="button" class="list-group-item list-group-item-action"
-                                    wire:key="barang-{{ $barang->kode }}"
-                                    wire:click="addchart('{{ $barang->kode }}')">
-                                    {{ $barang->nama }}
-                                </button>
+                            @php $listBarang = $this->databarang; @endphp
+
+                            @forelse ($listBarang as $barang)
+                                <div class="list-group-item d-flex justify-content-between align-items-center gap-2"
+                                    wire:key="barang-{{ $barang->kode }}-{{ $barang->varian_kode ?? 'no-varian' }}">
+                                    <span class="text-truncate">
+                                        {{ $barang->nama }}
+                                        @if ($barang->nama_varian)
+                                            - {{ $barang->nama_varian }}
+                                        @endif
+                                    </span>
+
+                                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+
+                                        <small class="text-muted text-nowrap">
+                                            ({{ $barang->varian_stok ?? ($barang->stok ?? 0) }}
+                                            @if ($barang->satuan)
+                                                ,{{ $barang->satuan }}
+                                            @endif)
+                                        </small>
+                                        @if ($barang->punya_varian)
+                                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                                wire:click="addchart('{{ $barang->varian_kode }}', 'sewa', '{{ $barang->varian_kode }}')">
+                                                Sewa
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-primary"
+                                                wire:click="addchart('{{ $barang->varian_kode }}', 'beli', '{{ $barang->varian_kode }}')">
+                                                Beli
+                                            </button>
+                                        @else
+                                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                                wire:click="addchart('{{ $barang->kode }}', 'sewa', '{{ $barang->varian_kode }}')">
+                                                Sewa
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-primary"
+                                                wire:click="addchart('{{ $barang->kode }}', 'beli', '{{ $barang->varian_kode }}')">
+                                                Beli
+                                            </button>
+                                        @endif
+                                    </div>
+                                </div>
                             @empty
                                 <div class="text-muted">Barang tidak ditemukan</div>
                             @endforelse
+
+                            <div class="mt-2">
+                                {{ $listBarang->links() }}
+                            </div>
                         </div>
                     </div>
                 </div>
