@@ -819,5 +819,53 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => $now,
             ],
         ]);
+
+        DB::table('pesanan_kafe')->insert([
+            // Budi — 2 kopi + 1 pisang goreng
+            [
+                'kode' => 'PSK-0001', 'kode_pengguna' => 'PGN-001', 'kode_gor' => 'GOR-001', 'total_harga' => 58000,
+                'status' => 'completed', 'dibatalkan_pada' => null, 'useri' => 'PGN-001', 'useru' => 'PGN-001',
+                'created_at' => $now, 'updated_at' => $now,
+            ],
+            // Siti — nasi ayam geprek
+            [
+                'kode' => 'PSK-0002', 'kode_pengguna' => 'PGN-002', 'kode_gor' => 'GOR-001', 'total_harga' => 28000,
+                'status' => 'pending', 'dibatalkan_pada' => null, 'useri' => 'PGN-002', 'useru' => 'PGN-002',
+                'created_at' => $now, 'updated_at' => $now,
+            ],
+            // Rina — dibatalkan
+            [
+                'kode' => 'PSK-0003', 'kode_pengguna' => 'PGN-004', 'kode_gor' => 'GOR-002', 'total_harga' => 44000,
+                'status' => 'cancelled', 'dibatalkan_pada' => $now, 'useri' => 'PGN-004', 'useru' => 'PGN-004',
+                'created_at' => $now, 'updated_at' => $now,
+            ],
+        ]);
+        DB::table('detail_pesanan_kafe')->insert([
+            [
+                'kode' => 'DPK-0001', 'kode_pesanan_kafe' => 'PSK-0001', 'kode_menu_kafe' => 'MNU-001',
+                'nama_menu' => 'Kopi Susu Gula Aren', 'harga_satuan' => 18000, 'jumlah' => 2, 'subtotal' => 36000,
+                'useri' => 'PGN-001', 'useru' => 'PGN-001', 'created_at' => $now, 'updated_at' => $now,
+            ],
+            [
+                'kode' => 'DPK-0002', 'kode_pesanan_kafe' => 'PSK-0001', 'kode_menu_kafe' => 'MNU-002',
+                'nama_menu' => 'Pisang Goreng Keju', 'harga_satuan' => 22000, 'jumlah' => 1, 'subtotal' => 22000,
+                'useri' => 'PGN-001', 'useru' => 'PGN-001', 'created_at' => $now, 'updated_at' => $now,
+            ],
+            [
+                'kode' => 'DPK-0003', 'kode_pesanan_kafe' => 'PSK-0002', 'kode_menu_kafe' => 'MNU-003',
+                'nama_menu' => 'Nasi Ayam Geprek', 'harga_satuan' => 28000, 'jumlah' => 1, 'subtotal' => 28000,
+                'useri' => 'PGN-002', 'useru' => 'PGN-002', 'created_at' => $now, 'updated_at' => $now,
+            ],
+            [
+                'kode' => 'DPK-0004', 'kode_pesanan_kafe' => 'PSK-0003', 'kode_menu_kafe' => 'MNU-004',
+                'nama_menu' => 'Es Teh Tarik', 'harga_satuan' => 12000, 'jumlah' => 2, 'subtotal' => 24000,
+                'useri' => 'PGN-004', 'useru' => 'PGN-004', 'created_at' => $now, 'updated_at' => $now,
+            ],
+            [
+                'kode' => 'DPK-0005', 'kode_pesanan_kafe' => 'PSK-0003', 'kode_menu_kafe' => 'MNU-005',
+                'nama_menu' => 'Kentang Goreng', 'harga_satuan' => 20000, 'jumlah' => 1, 'subtotal' => 20000,
+                'useri' => 'PGN-004', 'useru' => 'PGN-004', 'created_at' => $now, 'updated_at' => $now,
+            ],
+        ]);
     }
 }
