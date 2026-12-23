@@ -94,10 +94,11 @@ class Datamenukafe extends Component
     public function save(): void
     {
         $data = $this->validate();
-        // $pengguna = auth()->user()?->kode ?? 'SYSTEM'; // sesuaikan dengan kolom kode pengguna
+        // $pengguna = auth()->user()?->kode ?? 'SYSTEM'; 
+        $pengguna = 'SYSTEM'; 
 
-        // $menu = $this->menuId ? Modelmenukafe::findOrFail($this->menuId) : new Modelmenukafe(['useri' => $pengguna]);
-        $menu=Modelmenukafe::findOrFail($this->menuId);
+        $menu = $this->menuId ? Modelmenukafe::findOrFail($this->menuId) : new Modelmenukafe(['useri' => $pengguna]);
+        // $menu=Modelmenukafe::findOrFail($this->menuId);
         $fotoLama = $menu->foto;
 
         if ($this->foto) {
