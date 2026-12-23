@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->string('kode', 30)->unique();
             $table->string('kode_gor', 30);
-            $table->string('kode_olahraga', 30);
+            $table->string('kode_olahraga', 30)->nullable();
             $table->string('nama', 150);
             $table->string('satuan', 50)->nullable();
             $table->decimal('harga_sewa', 12, 2)->nullable();

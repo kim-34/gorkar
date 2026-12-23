@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Masterdata\Modelsatuan;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'harga_beli',
     'stok',
     'punya_varian',
+    'ref_satuan',
     'aktif',
     'void',
     'validasi'
@@ -49,5 +51,9 @@ class Modeldatabarang extends Model
             'kode_barang_sewa',
             'kode'
         );
+    }
+    public function satuans(): BelongsTo
+    {
+        return $this->belongsTo(Modelsatuan::class, 'ref_satuan', 'kode');
     }
 }

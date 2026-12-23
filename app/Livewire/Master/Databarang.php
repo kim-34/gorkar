@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Master;
 
+use App\Models\Masterdata\Modelsatuan;
 use App\Models\Modeldatabarang;
 use App\Models\Modeldatagor;
 use App\Models\Modeldataolahraga;
@@ -24,6 +25,7 @@ class Databarang extends Component
     public ?string $kode_olahraga = null;
     public ?string $nama = null;
     public ?string $satuan = null;
+    public ?string $kodesatuan = null;
     public ?string $harga_sewa = null;
     public ?string $harga_beli = null;
     public ?string $stok = null;
@@ -53,9 +55,11 @@ class Databarang extends Component
             'punya_varian',
             'varians',
             'kode',
+            'kodesatuan'
         ]);
         $this->pilkodeolahraga = null;
         $this->pilkodegor = null;
+        $this->kodesatuan = null;
         $this->resetValidation();
         $this->formkey++;
     }
@@ -64,11 +68,12 @@ class Databarang extends Component
     {
         $rules = [
             'pilkodegor'      => ['required', 'string', 'max:30'],
-            'pilkodeolahraga' => ['required', 'string', 'max:30'],
+            'pilkodeolahraga' => ['nullable', 'string', 'max:30'],
             'nama' => ['required', 'string', 'max:150'],
             'harga_beli' => ['nullable', 'numeric', 'min:0'],
             'punya_varian' => ['boolean'],
             'satuan' => ['nullable', 'string', 'max:255'],
+            'kodesatuan' => ['nullable', 'string', 'max:255'],
         ];
         if ($this->punya_varian) {
             $rules['varians'] = ['required', 'array', 'min:1'];
@@ -78,9 +83,15 @@ class Databarang extends Component
             $rules['varians.*.stok'] = ['required', 'integer', 'min:0'];
         } else {
             $rules['harga_sewa'] = ['nullable', 'numeric', 'min:0'];
-            $rules['stok'] = ['nullable', 'integer', 'min:0'];
+            // $rules['stok'] = ['nullable', 'integer', 'min:0'];
         }
         return $rules;
+    }
+    public function updatedKodesatuan($value): void
+    {
+        $this->satuan = filled($value)
+            ? (Modelsatuan::where('kode', $value)->value('nama') ?? '')
+            : '';
     }
     public function viewmodaladd(): void
     {
@@ -88,7 +99,7 @@ class Databarang extends Component
         $this->dispatch('show-barang-modal');
     }
 
-     public function save(): void
+    public function save(): void
     {
         $validated = $this->validate();
         $data = [
@@ -96,9 +107,10 @@ class Databarang extends Component
             'kode_olahraga' => $validated['pilkodeolahraga'],
             'nama' => $validated['nama'],
             'satuan' => $validated['satuan'] ?? null,
+            'ref_satuan' => $validated['kodesatuan'] ?? null,
             'harga_sewa' => $validated['punya_varian'] ? null : ($validated['harga_sewa'] ?? null),
             'harga_beli' => $validated['harga_beli'] ?? null,
-            'stok' => $validated['punya_varian'] ? 0 : ($validated['stok'] ?? 0),
+            // 'stok' => $validated['punya_varian'] ? 0 : ($validated['stok'] ?? 0),
             'punya_varian' => $validated['punya_varian'],
         ];
 
@@ -196,15 +208,16 @@ class Databarang extends Component
         $this->nama = $data->nama;
         $this->harga_sewa = $data->harga_sewa ?? 0;
         $this->harga_beli = $data->harga_beli ?? 0;
-        $this->stok = $data->stok ?? 0;
+        // $this->stok = $data->stok ?? 0;
         $this->punya_varian = (bool) $data->punya_varian;
-        $this->varians = $data->varians->map(fn (Modelvarianbarang $varian): array => [
+        $this->varians = $data->varians->map(fn(Modelvarianbarang $varian): array => [
             'kode' => $varian->kode,
             'nama_varian' => $varian->nama_varian,
             'harga_sewa' => $varian->harga_sewa,
-            'stok' => $varian->stok,
+            // 'stok' => $varian->stok,
         ])->all();
         $this->satuan = $data->satuan;
+        $this->kodesatuan = $data->ref_satuan;
         $this->dispatch('show-barang-modal');
     }
     public function detaildata($kode): void
@@ -218,7 +231,7 @@ class Databarang extends Component
         $this->harga_beli = $data->harga_beli;
         $this->stok = $data->stok;
         $this->punya_varian = (bool) $data->punya_varian;
-        $this->varians = $data->varians->map(fn (Modelvarianbarang $varian): array => [
+        $this->varians = $data->varians->map(fn(Modelvarianbarang $varian): array => [
             'kode' => $varian->kode,
             'nama_varian' => $varian->nama_varian,
             'harga_sewa' => $varian->harga_sewa,
@@ -267,7 +280,7 @@ class Databarang extends Component
     }
     public function render()
     {
-        $databarang = Modeldatabarang::with(['gor', 'olahraga','varians'])
+        $databarang = Modeldatabarang::with(['gor', 'olahraga', 'varians'])
             ->where('void', 'false')
             ->when(filled($this->kodeolahraga), function ($q,) {
                 $q->where('kode_olahraga', $this->kodeolahraga);
@@ -282,6 +295,7 @@ class Databarang extends Component
             'databarang' => $databarang,
             'datalapangan' => Modeldataolahraga::where('aktif', true)->get(),
             'datagor' => Modeldatagor::where('aktif', true)->get(),
+            'datasatuan' => Modelsatuan::select('kode', 'nama')->get(),
         ])->layout('layouts.app');
     }
 }
