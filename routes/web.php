@@ -9,6 +9,7 @@ use App\Livewire\Master\Datalapangan;
 use App\Livewire\Master\Datamember;
 use App\Livewire\Master\Datamenukafe;
 use App\Livewire\Transaksi\Transbarang;
+use App\Livewire\Transaksi\Transkafe;
 use App\Livewire\UserManagement;
 use Illuminate\Support\Facades\Route;
 
@@ -24,5 +25,8 @@ Route::get('/dataevent', Dataevent::class)->name('dataevent');
 Route::get('/dataklub', Dataklub::class)->name('dataklub');
 Route::get('/datamember', Datamember::class)->name('datamember');
 Route::get('/dataadmin', Dataadmin::class)->name('dataadmin');
+Route::get('/datakafe', Datamenukafe::class)->name('datakafe');
+
+
 Route::get('/transaksibarang', Transbarang::class)->name('transbarang');
-Route::get('/dataakafe', Datamenukafe::class)->name('datakafe');
+Route::get('/transaksikafe', Transkafe::class)->name('orders');

@@ -10,16 +10,27 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Table('detail_pesanan_kafe')]
 #[Fillable([
     'kode',
-'kode_pesanan_kafe',
-'kode_menu_kafe',
-'nama_menu',
-'harga_satuan',
-'jumlah',
-'subtotal',
+    'kode_pesanan_kafe',
+    'kode_menu_kafe',
+    'nama_menu',
+    'harga_satuan',
+    'jumlah',
+    'subtotal',
+    'useri',
+    'useru',
 ])]
 class Modeldetailtranskafe extends Model
 {
-     public function pesanan(): BelongsTo
+    protected function casts(): array
+    {
+        return [
+            'harga_satuan' => 'decimal:2',
+            'subtotal' => 'decimal:2',
+            'jumlah' => 'integer',
+        ];
+    }
+
+    public function pesanan(): BelongsTo
     {
         return $this->belongsTo(Modeltranskafe::class, 'kode_pesanan_kafe', 'kode');
     }

@@ -1,7 +1,7 @@
 <div class="card">
     <div class="card-header">
         <div class="d-flex justify-content-between align-items-center">
-            <h3 class="card-title mb-0">Data Master Lapangan</h3>
+            <h3 class="card-title mb-0">Data Master Barang</h3>
             <div class="d-flex gap-2 ms-auto">
                 <button type="button" class="btn btn-outline-secondary" wire:click="refreshdata"
                     wire:loading.attr="disabled" wire:target="refreshdata">
@@ -53,12 +53,13 @@
                         <th>No</th>
                         <th>Kode</th>
                         <th>Gor</th>
-                        <th>Lapangan</th>
+                        {{-- <th>Lapangan</th> --}}
                         <th>Nama barang</th>
                         <th>Satuan</th>
                         <th>Harga Sewa</th>
                         <th>Harga Beli</th>
                         <th>Stok</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -67,7 +68,7 @@
                             <td>{{ $databarang->firstItem() + $loop->index }}</td>
                             <td>{{ $data->kode }}</td>
                             <td>{{ $data->gor?->nama }}</td>
-                            <td>{{ $data->olahraga?->nama }}</td>
+                            {{-- <td>{{ $data->olahraga?->nama }}</td> --}}
                             <td>{{ $data->nama }}</td>
                             <td>{{ $data->satuan }}</td>
                             <td>Rp. {{ number_format($data->harga_sewa, 0, ',', '.') }}</td>
@@ -135,7 +136,7 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <div class="col-6 mb-3">
+                        {{-- <div class="col-6 mb-3">
                             <label class="form-label">Lapangan</label>
                             <select class="form-select @error('pilkodeolahraga') is-invalid @enderror"
                                 wire:model="pilkodeolahraga" required>
@@ -152,7 +153,7 @@
                                 </div>
                             @enderror
 
-                        </div>
+                        </div> --}}
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Nama</label>
                             <input type="text" class="form-control @error('nama') is-invalid @enderror"
@@ -163,13 +164,20 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Satuan</label>
-                            <input type="text" class="form-control @error('satuan') is-invalid @enderror"
-                                wire:model="satuan" required>
-                            @error('satuan')
+                            <select class="form-select @error('kodesatuan') is-invalid @enderror"
+                                wire:model="kodesatuan" required>
+                                <option value="">-- Pilih Satuan --</option>
+                                @foreach ($datasatuan as $item)
+                                    <option value="{{ $item->kode }}" wire:key="datasatuan-{{ $item->kode }}">
+                                        {{ $item->nama }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('kodesatuan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <div class="col-12 mb-3">
+                        {{-- <div class="col-12 mb-3">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="punyaVarian"
                                     wire:model.live="punya_varian">
@@ -177,8 +185,8 @@
                                     Barang memiliki varian
                                 </label>
                             </div>
-                        </div>
-                        @if ($punya_varian)
+                        </div> --}}
+                        {{-- @if ($punya_varian)
                             <div class="col-12 mb-3">
                                 <div class="alert alert-info py-2 mb-0">
                                     Harga sewa dan stok diisi untuk setiap varian.
@@ -234,27 +242,19 @@
                                     <i class="bi bi-plus-lg"></i> Tambah Varian
                                 </button>
                             </div>
-                        @else
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Harga Sewa</label>
-                                <input type="number" min="0" step="0.01"
-                                    class="form-control @error('harga_sewa') is-invalid @enderror"
-                                    wire:model="harga_sewa">
-                                @error('harga_sewa')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Stok</label>
-                                <input type="number" min="0"
-                                    class="form-control @error('stok') is-invalid @enderror" wire:model="stok">
-                                @error('stok')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        @endif
+                        @else --}}
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Harga Beli</label>
+                            <label class="form-label">Harga Sewa</label>
+                            <input type="number" min="0" step="0.01"
+                                class="form-control @error('harga_sewa') is-invalid @enderror" wire:model="harga_sewa">
+                            @error('harga_sewa')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        {{-- @endif --}}
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Harga Jual</label>
                             <input type="number" min="0" step="0.01"
                                 class="form-control @error('harga_beli') is-invalid @enderror"
                                 wire:model="harga_beli">
@@ -262,6 +262,14 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+                        {{-- <div class="col-md-6 mb-3">
+                            <label class="form-label">Stok</label>
+                            <input type="number" min="0"
+                                class="form-control @error('stok') is-invalid @enderror" wire:model="stok">
+                            @error('stok')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror   
+                        </div> --}}
                     </div>
                 </div>
 
@@ -335,10 +343,10 @@
                                 <th>GOR</th>
                                 <td>{{ $pilkodegor ?: '-' }}</td>
                             </tr>
-                            <tr>
+                            {{-- <tr>
                                 <th>Lapangan</th>
                                 <td>{{ $pilkodeolahraga ?: '-' }}</td>
-                            </tr>
+                            </tr> --}}
                             <tr>
                                 <th>Harga Sewa</th>
                                 <td>
@@ -359,7 +367,7 @@
                                 <th>Satuan</th>
                                 <td>{{ $satuan ?: '-' }}</td>
                             </tr>
-                            <tr>
+                            {{-- <tr>
                                 <th>Punya Varian</th>
                                 <td>
                                     @if ($punya_varian)
@@ -368,7 +376,7 @@
                                         <span class="badge bg-secondary">Tidak</span>
                                     @endif
                                 </td>
-                            </tr>
+                            </tr> --}}
                         </table>
                         @if ($varians)
                             <h6 class="mt-3">Daftar Varian</h6>
