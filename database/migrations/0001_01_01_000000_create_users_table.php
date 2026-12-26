@@ -12,6 +12,7 @@ return new class extends Migration
         Schema::create('pengguna', function (Blueprint $table) {
             $table->id();
             $table->string('kode', 30)->unique();
+            $table->string('ref_court', 30)->nullable();
             $table->string('nama', 100);
             $table->string('email', 150)->unique();
             $table->string('telepon', 20)->nullable();
