@@ -758,6 +758,95 @@ class DatabaseSeeder extends Seeder
             'useri' => 'SEEDER',
             'useru' => 'SEEDER',
         ], $menu));
+
+        DB::table('cara_bayar')->insert([
+            [
+                'kode' => 'TUNAI',
+                'nama' => 'Tunai',
+                'jenis' => 'tunai',
+                'penyedia' => null,
+                'aktif' => true,
+                'is_default' => true,
+                'urutan' => 1,
+                'useri' => 'MIGRASI',
+                'useru' => 'MIGRASI',
+            ],
+            [
+                'kode' => 'MIDTRANS',
+                'nama' => 'Online (Midtrans)',
+                'jenis' => 'online',
+                'penyedia' => 'midtrans',
+                'aktif' => true,
+                'is_default' => false,
+                'urutan' => 2,
+                'useri' => 'MIGRASI',
+                'useru' => 'MIGRASI',
+            ],
+        ]);
+
+        DB::table('jadwal_harga_lapangan')->insert([
+            [
+                'kode' => 'JHL-001',
+                'kode_lapangan' => 'LAP-003',
+                'jenis_hari' => 'weekend',
+                'jam_mulai' => '18:00:00',
+                'jam_selesai' => '21:00:00',
+                'harga_per_jam' => 60000,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'JHL-002',
+                'kode_lapangan' => 'LAP-001',
+                'jenis_hari' => 'weekend',
+                'jam_mulai' => '06:00:00',
+                'jam_selesai' => '23:00:00',
+                'harga_per_jam' => 150000,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'JHL-003',
+                'kode_lapangan' => 'LAP-009',
+                'jenis_hari' => 'weekend',
+                'jam_mulai' => '18:00:00',
+                'jam_selesai' => '21:00:00',
+                'harga_per_jam' => 50000,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ]);
+        DB::table('skema_pelunasan')->insert([
+
+            [
+                'kode' => 'LUNAS',
+                'nama' => 'Bayar lunas',
+                'jenis' => 'lunas',
+                'persentase_awal' => 100,
+                'aktif' => true,
+                'is_default' => true,
+                'urutan' => 1,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+            ],
+            [
+                'kode' => 'DP40',
+                'nama' => 'Uang muka 40%',
+                'jenis' => 'dp',
+                'persentase_awal' => 40,
+                'aktif' => true,
+                'is_default' => false,
+                'urutan' => 2,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+            ]
+        ]);
     }
 
     private function akunDemo(): void
@@ -766,21 +855,21 @@ class DatabaseSeeder extends Seeder
         $sandiAdmin = Hash::make('admin123');
         $sandiPengguna = Hash::make('demo123');
 
-        // DB::table('admin')->insert([
-        //     // Super admin — akses semua GOR
-        //     [
-        //         'kode' => 'ADM-001', 'kode_gor' => null, 'nama' => 'Super Admin', 'email' => 'admin@gor.test',
-        //         'kata_sandi' => $sandiAdmin, 'peran' => 'super_admin', 'aktif' => true, 'token_ingat' => null,
-        //         'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now, 'updated_at' => $now,
-        //     ],
-        //     // Admin khusus GOR Prime Arena
-        //     [
-        //         'kode' => 'ADM-002', 'kode_gor' => 'GOR-002', 'nama' => 'Admin Prime Arena',
-        //         'email' => 'admin.prime@gor.test', 'kata_sandi' => $sandiAdmin, 'peran' => 'venue_admin',
-        //         'aktif' => true, 'token_ingat' => null, 'useri' => 'SEEDER', 'useru' => 'SEEDER',
-        //         'created_at' => $now, 'updated_at' => $now,
-        //     ],
-        // ]);
+        DB::table('admin')->insert([
+            // Super admin — akses semua GOR
+            [
+                'kode' => 'ADM-001', 'kode_gor' => null, 'nama' => 'Super Admin', 'email' => 'admin@gor.test',
+                'kata_sandi' => $sandiAdmin, 'peran' => 'super_admin', 'aktif' => true, 'token_ingat' => null,
+                'useri' => 'SEEDER', 'useru' => 'SEEDER', 'created_at' => $now, 'updated_at' => $now,
+            ],
+            // Admin khusus GOR Prime Arena
+            [
+                'kode' => 'ADM-002', 'kode_gor' => 'GOR-002', 'nama' => 'Admin Prime Arena',
+                'email' => 'admin.prime@gor.test', 'kata_sandi' => $sandiAdmin, 'peran' => 'venue_admin',
+                'aktif' => true, 'token_ingat' => null, 'useri' => 'SEEDER', 'useru' => 'SEEDER',
+                'created_at' => $now, 'updated_at' => $now,
+            ],
+        ]);
 
         DB::table('pengguna')->insert([
             [
@@ -1167,6 +1256,117 @@ class DatabaseSeeder extends Seeder
                 'useri' => 'PGN-004',
                 'useru' => 'PGN-004',
                 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ]);
+
+        DB::table('pemesanan_lapangan')->insert([
+            // Budi — Court 01 — menunggu pembayaran (tombol Batalkan masih tampil)
+            [
+                'kode' => 'PML-0001', 'kode_pengguna' => 'PGN-001', 'kode_gor' => 'GOR-001',
+                'kode_lapangan' => 'LAP-003', 'tanggal_pemesanan' => now()->addDays(2)->toDateString(),
+                'nama_pemesan' => 'Budi Santoso', 'harga_per_jam' => 45000, 'total_jam' => 1, 'total_harga' => 45000,
+                'status' => 'pending_payment', 'divalidasi_oleh' => null, 'divalidasi_pada' => null,
+                'dibatalkan_pada' => null, 'useri' => 'PGN-001', 'useru' => 'PGN-001', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            // Siti — Lapangan Tenis A — 2 jam sekaligus, masih pending
+            [
+                'kode' => 'PML-0002', 'kode_pengguna' => 'PGN-002', 'kode_gor' => 'GOR-001',
+                'kode_lapangan' => 'LAP-001', 'tanggal_pemesanan' => now()->addDays(3)->toDateString(),
+                'nama_pemesan' => 'Siti Rahayu', 'harga_per_jam' => 120000, 'total_jam' => 2, 'total_harga' => 240000,
+                'status' => 'pending_payment', 'divalidasi_oleh' => null, 'divalidasi_pada' => null,
+                'dibatalkan_pada' => null, 'useri' => 'PGN-002', 'useru' => 'PGN-002', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            // Andi — Court 02 — sudah divalidasi admin (TERKUNCI, tidak bisa dibatalkan)
+            [
+                'kode' => 'PML-0003', 'kode_pengguna' => 'PGN-003', 'kode_gor' => 'GOR-001',
+                'kode_lapangan' => 'LAP-004', 'tanggal_pemesanan' => now()->addDays(1)->toDateString(),
+                'nama_pemesan' => 'Andi Wijaya', 'harga_per_jam' => 45000, 'total_jam' => 1, 'total_harga' => 45000,
+                'status' => 'confirmed', 'divalidasi_oleh' => 'ADM-001', 'divalidasi_pada' => $now,
+                'dibatalkan_pada' => null, 'useri' => 'PGN-003', 'useru' => 'ADM-001', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            // Rina — Court A — selesai (syarat boleh memberi ulasan)
+            [
+                'kode' => 'PML-0004', 'kode_pengguna' => 'PGN-004', 'kode_gor' => 'GOR-002',
+                'kode_lapangan' => 'LAP-009', 'tanggal_pemesanan' => now()->subDays(5)->toDateString(),
+                'nama_pemesan' => 'Rina Kartika', 'harga_per_jam' => 40000, 'total_jam' => 1, 'total_harga' => 40000,
+                'status' => 'completed', 'divalidasi_oleh' => 'ADM-002', 'divalidasi_pada' => now()->subDays(5),
+                'dibatalkan_pada' => null, 'useri' => 'PGN-004', 'useru' => 'ADM-002', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            // Budi — Meja 01 — selesai
+            [
+                'kode' => 'PML-0005', 'kode_pengguna' => 'PGN-001', 'kode_gor' => 'GOR-001',
+                'kode_lapangan' => 'LAP-006', 'tanggal_pemesanan' => now()->subDays(10)->toDateString(),
+                'nama_pemesan' => 'Budi Santoso', 'harga_per_jam' => 20000, 'total_jam' => 1, 'total_harga' => 20000,
+                'status' => 'completed', 'divalidasi_oleh' => 'ADM-001', 'divalidasi_pada' => now()->subDays(10),
+                'dibatalkan_pada' => null, 'useri' => 'PGN-001', 'useru' => 'ADM-001', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            // Andi — Court 01 — selesai
+            [
+                'kode' => 'PML-0006', 'kode_pengguna' => 'PGN-003', 'kode_gor' => 'GOR-001',
+                'kode_lapangan' => 'LAP-003', 'tanggal_pemesanan' => now()->subDays(15)->toDateString(),
+                'nama_pemesan' => 'Andi Wijaya', 'harga_per_jam' => 45000, 'total_jam' => 1, 'total_harga' => 45000,
+                'status' => 'completed', 'divalidasi_oleh' => 'ADM-001', 'divalidasi_pada' => now()->subDays(15),
+                'dibatalkan_pada' => null, 'useri' => 'PGN-003', 'useru' => 'ADM-001', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            // Siti — Lapangan Tenis 1 — dibatalkan (slot sengaja tidak dibuat: dilepas saat batal)
+            [
+                'kode' => 'PML-0007', 'kode_pengguna' => 'PGN-002', 'kode_gor' => 'GOR-002',
+                'kode_lapangan' => 'LAP-008', 'tanggal_pemesanan' => now()->addDays(5)->toDateString(),
+                'nama_pemesan' => 'Siti Rahayu', 'harga_per_jam' => 100000, 'total_jam' => 1, 'total_harga' => 100000,
+                'status' => 'cancelled', 'divalidasi_oleh' => null, 'divalidasi_pada' => null,
+                'dibatalkan_pada' => $now, 'useri' => 'PGN-002', 'useru' => 'PGN-002', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ]);
+
+        DB::table('slot_pemesanan')->insert([
+            [
+                'kode' => 'SLT-0001', 'kode_pemesanan' => 'PML-0001', 'kode_lapangan' => 'LAP-003',
+                'tanggal_pemesanan' => now()->addDays(2)->toDateString(), 'jam_mulai' => '09:00:00',
+                'jam_selesai' => '10:00:00', 'useri' => 'PGN-001', 'useru' => 'PGN-001', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'SLT-0002', 'kode_pemesanan' => 'PML-0002', 'kode_lapangan' => 'LAP-001',
+                'tanggal_pemesanan' => now()->addDays(3)->toDateString(), 'jam_mulai' => '10:00:00',
+                'jam_selesai' => '11:00:00', 'useri' => 'PGN-002', 'useru' => 'PGN-002', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'SLT-0003', 'kode_pemesanan' => 'PML-0002', 'kode_lapangan' => 'LAP-001',
+                'tanggal_pemesanan' => now()->addDays(3)->toDateString(), 'jam_mulai' => '11:00:00',
+                'jam_selesai' => '12:00:00', 'useri' => 'PGN-002', 'useru' => 'PGN-002', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'SLT-0004', 'kode_pemesanan' => 'PML-0003', 'kode_lapangan' => 'LAP-004',
+                'tanggal_pemesanan' => now()->addDays(1)->toDateString(), 'jam_mulai' => '16:00:00',
+                'jam_selesai' => '17:00:00', 'useri' => 'PGN-003', 'useru' => 'PGN-003', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'SLT-0005', 'kode_pemesanan' => 'PML-0004', 'kode_lapangan' => 'LAP-009',
+                'tanggal_pemesanan' => now()->subDays(5)->toDateString(), 'jam_mulai' => '09:00:00',
+                'jam_selesai' => '10:00:00', 'useri' => 'PGN-004', 'useru' => 'PGN-004', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'SLT-0006', 'kode_pemesanan' => 'PML-0005', 'kode_lapangan' => 'LAP-006',
+                'tanggal_pemesanan' => now()->subDays(10)->toDateString(), 'jam_mulai' => '13:00:00',
+                'jam_selesai' => '14:00:00', 'useri' => 'PGN-001', 'useru' => 'PGN-001', 'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'SLT-0007', 'kode_pemesanan' => 'PML-0006', 'kode_lapangan' => 'LAP-003',
+                'tanggal_pemesanan' => now()->subDays(15)->toDateString(), 'jam_mulai' => '10:00:00',
+                'jam_selesai' => '11:00:00', 'useri' => 'PGN-003', 'useru' => 'PGN-003', 'created_at' => $now,
                 'updated_at' => $now,
             ],
         ]);
