@@ -203,7 +203,7 @@
                         {{-- Pilih jam --}}
                         <div class="col-lg-7">
                             <div class="card h-100">
-                                <div class="card-header d-flex justify-content-between align-items-center">
+                                {{-- <div class="card-header d-flex justify-content-between align-items-center">
                                     <span>Jam tersedia</span>
                                     <select class="form-select form-select-sm w-auto" wire:model.live="totalJam"
                                         aria-label="Durasi">
@@ -211,14 +211,14 @@
                                             <option value="{{ $i }}">{{ $i }} jam</option>
                                         @endfor
                                     </select>
-                                </div>
+                                </div> --}}
                                 <div class="card-body">
                                     <div class="d-flex flex-wrap gap-2 mb-2">
                                         @forelse ($jamSlot as $slot)
                                             <button type="button" wire:key="jam-{{ $slot['jam'] }}"
-                                                class="btn btn-sm {{ $slot['terpakai'] ? 'btn-secondary' : ($slot['dipilih'] ? 'btn-primary' : 'btn-outline-primary') }}"
-                                                wire:click="pilihJam({{ $slot['jam'] }})"
-                                                @disabled($slot['terpakai'])>
+                                                class="btn btn-sm {{ $slot['terpakai'] || $slot['lewat'] ? 'btn-secondary' : ($slot['dipilih'] ? 'btn-primary' : 'btn-outline-primary') }}"
+                                                wire:click="toggleJam({{ $slot['jam'] }})"
+                                                @disabled($slot['terpakai'] || $slot['lewat'])>
                                                 {{ $slot['label'] }}
                                             </button>
                                         @empty
@@ -226,14 +226,20 @@
                                         @endforelse
                                     </div>
                                     <small class="text-muted d-block mb-2">
-                                        Abu-abu: sudah dipesan. Biru: jam yang akan dipesan. Klik jam awal.
+                                        Klik jam yang ingin dipesan. Maksimal {{ $maksJam }} jam per booking.
+                                        Abu-abu: sudah dipesan atau sudah lewat.
                                     </small>
+                                    @if ($ringkasanJam !== '')
+                                        <div class="alert alert-info py-2 mb-2">
+                                            Jam dipilih: <strong>{{ $ringkasanJam }}</strong>
+                                        </div>
+                                    @endif
                                     @if ($konflik)
                                         <div class="alert alert-warning py-2 mb-2">
                                             Sebagian jam yang dipilih sudah dipesan. Pilih jam awal lain.
                                         </div>
                                     @endif
-                                    @error('jamMulai')
+                                    @error('jamDipilih')
                                         <div class="alert alert-danger py-2 mb-0">{{ $message }}</div>
                                     @enderror
                                 </div>

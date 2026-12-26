@@ -22,6 +22,8 @@ class Transaksibooking extends Component
 {
     use WithPagination;
 
+    public const MAKS_JAM = 10;
+
     // Filter tabel
     public string $search = '';
     public string $filterTanggal = '';
@@ -32,8 +34,9 @@ class Transaksibooking extends Component
     public string $kodeLapangan = '';
     public string $kodePengguna = '';
     public string $tanggal = '';
-    public int $jamMulai = 0;
-    public int $totalJam = 1;
+    // public int $jamMulai = 0;
+    // public int $totalJam = 1;
+    public array $jamDipilih = [];
     public string $kodeSkema = '';
     public string $kodeDiskon = '';
 
@@ -68,36 +71,49 @@ class Transaksibooking extends Component
     public function updatedKodeGor(): void
     {
         $this->kodeLapangan = '';
-        $this->jamMulai = 0;
+        $this->jamDipilih = [];
     }
 
     public function updatedKodeLapangan(): void
     {
-        $this->jamMulai = 0;
+        // $this->jamMulai = 0;
+        $this->jamDipilih = [];
     }
 
     public function updatedTanggal(): void
     {
-        $this->jamMulai = 0;
+        // $this->jamMulai = 0;
+        $this->jamDipilih = [];
     }
 
     /* ---------- aksi form ---------- */
 
     public function bukaForm(): void
     {
-        $this->reset(['kodeLapangan', 'kodePengguna', 'kodeDiskon', 'jamMulai', 'kodeEdit']);
+        $this->reset(['kodeLapangan', 'kodePengguna', 'kodeDiskon', 'jamDipilih', 'kodeEdit']);
         $this->kodeGor = $this->gorTerkunci() ?? '';
         $this->kodeSkema = Modelskemapelunasan::where('is_default', true)->value('kode') ?? '';
         $this->tanggal = now()->toDateString();
-        $this->totalJam = 1;
+        // $this->totalJam = 1;
         $this->resetErrorBag();
 
         $this->dispatch('show-transaksi-modal');
     }
 
-    public function pilihJam(int $jam): void
+    public function toggleJam(int $jam): void
     {
-        $this->jamMulai = $jam;
+        if (in_array($jam, $this->jamDipilih, true)) {
+            $this->jamDipilih = array_values(array_diff($this->jamDipilih, [$jam]));
+        } else {
+            if (count($this->jamDipilih) >= self::MAKS_JAM) {
+                $this->addError('jamDipilih', 'Maksimal ' . self::MAKS_JAM . ' jam per booking.');
+                return;
+            }
+            $this->jamDipilih[] = $jam;
+        }
+
+        sort($this->jamDipilih);
+        $this->resetErrorBag('jamDipilih');
     }
 
     public function simpan(): void
@@ -108,26 +124,26 @@ class Transaksibooking extends Component
         }
 
         $this->validate([
-            'kodeGor'      => ['required', 'exists:gor,kode'],
-            'kodeLapangan' => ['required', 'exists:lapangan,kode'],
-            'kodePengguna' => ['required', 'exists:pengguna,kode'],
-            'tanggal'      => ['required', 'date', 'after_or_equal:today'],
-            'jamMulai'     => ['required', 'integer', 'min:1'],
-            'totalJam'     => ['required', 'integer', 'between:1,4'],
-            'kodeSkema'    => ['required', 'exists:skema_pelunasan,kode'],
-            'kodeDiskon'   => ['nullable', 'string', 'max:30'],
+            'kodeGor'        => ['required', 'exists:gor,kode'],
+            'kodeLapangan'   => ['required', 'exists:lapangan,kode'],
+            'kodePengguna'   => ['required', 'exists:pengguna,kode'],
+            'tanggal'        => ['required', 'date', 'after_or_equal:today'],
+            'jamDipilih'     => ['required', 'array', 'min:1', 'max:' . self::MAKS_JAM],
+            'jamDipilih.*'   => ['integer', 'min:0', 'max:23'],
+            'kodeSkema'      => ['required', 'exists:skema_pelunasan,kode'],
+            'kodeDiskon'     => ['nullable', 'string', 'max:30'],
         ], [
             'required'       => ':attribute wajib diisi.',
             'exists'         => ':attribute tidak valid.',
             'after_or_equal' => 'Tanggal tidak boleh sebelum hari ini.',
-            'between'        => 'Durasi harus 1 sampai 4 jam.',
+            'jamDipilih.min' => 'Pilih minimal satu jam.',
+            'jamDipilih.max' => 'Maksimal ' . self::MAKS_JAM . ' jam per booking.',
         ], [
             'kodeGor'      => 'GOR',
             'kodeLapangan' => 'Lapangan',
             'kodePengguna' => 'Member',
             'tanggal'      => 'Tanggal',
-            'jamMulai'     => 'Jam mulai',
-            'totalJam'     => 'Durasi',
+            'jamDipilih'   => 'Jam',
             'kodeSkema'    => 'Skema pelunasan',
         ]);
 
@@ -150,14 +166,18 @@ class Transaksibooking extends Component
             }
         }
 
-        $jam = $this->jamDipilih();
+        $jam = $this->ambilJamTerpilih();
 
         if (array_diff($jam, $this->daftarJamOperasional($lap))) {
-            $this->addError('jamMulai', 'Sebagian jam di luar jam operasional lapangan.');
+            $this->addError('jamDipilih', 'Sebagian jam di luar jam operasional lapangan.');
+            return;
+        }
+        if ($this->jamSudahLewat($jam)) {
+            $this->addError('jamDipilih', 'Jam yang sudah lewat tidak bisa dipesan.');
             return;
         }
         if (array_intersect($jam, $this->jamTerpakai($lap->kode, $this->tanggal, $kecuali))) {
-            $this->addError('jamMulai', 'Sebagian jam sudah dipesan.');
+            $this->addError('jamDipilih', 'Sebagian jam sudah dipesan.');
             return;
         }
 
@@ -195,7 +215,7 @@ class Transaksibooking extends Component
         try {
             DB::transaction(function () use ($data, $lap, $jam, $r, $pengguna, $admin, $kodePesanan, $kodeDiskon, $tanggal, $kecuali) {
                 if ($kecuali) {
-                    // Kunci baris supaya tidak dikonfirmasi bersamaan dengan proses edit ini
+                    // Kunci baris supaya tidak dikonfirmasi bersamaan dengan proses edit
                     $p = Modelbookinglapangan::where('kode', $kecuali)->lockForUpdate()->firstOrFail();
                     if (! $p->bisaDiubah()) {
                         throw new InvalidArgumentException('Pesanan sudah dikonfirmasi, tidak bisa diubah lagi.');
@@ -213,6 +233,8 @@ class Transaksibooking extends Component
                     ]);
                 }
 
+                // Satu baris slot per jam. Jam boleh tidak berurutan.
+                // Unique index (lapangan, tanggal, jam) mencegah bentrok.
                 foreach ($jam as $h) {
                     Modelslotpemesanan::create([
                         'kode'              => 'SLT-' . strtoupper(Str::random(8)),
@@ -241,7 +263,7 @@ class Transaksibooking extends Component
                 }
             });
         } catch (QueryException $e) {
-            $this->addError('jamMulai', 'Jam baru saja dipesan orang lain. Silakan pilih ulang.');
+            $this->addError('jamDipilih', 'Jam baru saja dipesan orang lain. Silakan pilih ulang.');
             return;
         } catch (InvalidArgumentException $e) {
             session()->flash('error', $e->getMessage());
@@ -336,7 +358,7 @@ class Transaksibooking extends Component
 
         $subtotal = 0.0;
         $rateAwal = 0.0;
-        foreach ($this->jamDipilih() as $i => $h) {
+        foreach ($this->ambilJamTerpilih() as $i => $h) {
             $tarif = $this->tarifPerJam($lap, $h, $jenisHari);
             if ($i === 0) {
                 $rateAwal = $tarif;
@@ -396,13 +418,23 @@ class Transaksibooking extends Component
             ->all();
     }
 
-    private function jamDipilih(): array
+
+    /** Jam terpilih, dalam urutan naik dan tanpa duplikat. */
+    private function ambilJamTerpilih(): array
     {
-        if ($this->jamMulai <= 0) {
-            return [];
+        $jam = array_values(array_unique($this->jamDipilih));
+        sort($jam);
+
+        return $jam;
+    }
+    /** Untuk tanggal hari ini, jam yang sudah mulai atau lewat tidak bisa dipesan. */
+    private function jamSudahLewat(array $jam): bool
+    {
+        if (! Carbon::parse($this->tanggal)->isToday()) {
+            return false;
         }
 
-        return range($this->jamMulai, $this->jamMulai + $this->totalJam - 1);
+        return (bool) array_filter($jam, fn($h) => $h <= now()->hour);
     }
 
     //edit kode
@@ -421,13 +453,19 @@ class Transaksibooking extends Component
         $this->kodeLapangan = $p->kode_lapangan;
         $this->kodePengguna = $p->kode_pengguna;
         $this->tanggal = $p->tanggal_pemesanan->toDateString();
-        $this->totalJam = (int) $p->total_jam;
+        // $this->totalJam = (int) $p->total_jam;
         $this->kodeSkema = $p->ref_skema_pelunasan ?? '';
         $this->kodeDiskon = $p->ref_diskon ?? '';
+        $this->jamDipilih = $p->slots()
+            ->pluck('jam_mulai')
+            ->map(fn($j) => (int) substr($j, 0, 2))
+            ->sort()
+            ->values()
+            ->all();
 
         // Diisi paling akhir supaya tidak tertimpa oleh hook updated*
         $jamAwal = (string) $p->slots()->min('jam_mulai');
-        $this->jamMulai = (int) substr($jamAwal, 0, 2);
+        // $this->jamMulai = (int) substr($jamAwal, 0, 2);
 
         $this->dispatch('show-transaksi-modal');
     }
@@ -473,22 +511,30 @@ class Transaksibooking extends Component
         $rincian = null;
         $errorRincian = null;
         $konflik = false;
+        $ringkasanJam = '';
+        $dipilih = $this->ambilJamTerpilih();
 
         if ($lap) {
             $terpakai = $this->jamTerpakai($lap->kode, $this->tanggal, $this->kodeEdit);
-            $dipilih = $this->jamDipilih();
             $konflik = (bool) array_intersect($dipilih, $terpakai);
+            $hariIni = Carbon::parse($this->tanggal)->isToday();
 
             foreach ($this->daftarJamOperasional($lap) as $h) {
                 $jamSlot[] = [
                     'jam'      => $h,
                     'label'    => sprintf('%02d:00', $h),
                     'terpakai' => in_array($h, $terpakai, true),
+                    'lewat'    => $hariIni && $h <= now()->hour,
                     'dipilih'  => in_array($h, $dipilih, true),
                 ];
             }
 
-            if ($this->jamMulai > 0 && $this->kodeSkema !== '' && ! $konflik) {
+            if ($dipilih !== []) {
+                $ringkasanJam = implode(', ', array_map(fn($h) => sprintf('%02d:00', $h), $dipilih))
+                    . ' (' . count($dipilih) . ' jam)';
+            }
+
+            if ($dipilih !== [] && $this->kodeSkema !== '' && ! $konflik) {
                 try {
                     $rincian = $this->hitungRincian($lap, $this->kodeEdit);
                 } catch (InvalidArgumentException $e) {
@@ -531,7 +577,9 @@ class Transaksibooking extends Component
             'skemas'        => Modelskemapelunasan::where('aktif', true)->orderBy('urutan')->get(),
             'statusOptions' => Modelbookinglapangan::STATUS_LABEL,
             'gorTerkunci'   => $gorKunci !== null,
+            'maksJam'       => self::MAKS_JAM,
             'jamSlot'       => $jamSlot,
+            'ringkasanJam'  => $ringkasanJam,
             'rincian'       => $rincian,
             'errorRincian'  => $errorRincian,
             'konflik'       => $konflik,
