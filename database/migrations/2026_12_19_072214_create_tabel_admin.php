@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('kode_gor', 30)->nullable();
             $table->string('nama', 100);
             $table->string('email', 150)->nullable();
-            $table->string('ref_mkaryawan',50)->unique();
+            $table->string('ref_mkaryawan',50)->unique()->nullable();
             $table->string('kata_sandi');
             $table->enum('peran', ['super_admin', 'venue_admin', 'cashier'])->default('venue_admin');
             $table->boolean('aktif')->default(true);

@@ -8,6 +8,7 @@ use App\Livewire\Master\Dataklub;
 use App\Livewire\Master\Datalapangan;
 use App\Livewire\Master\Datamember;
 use App\Livewire\Master\Datamenukafe;
+use App\Livewire\Transaksi\Transaksibooking;
 use App\Livewire\Transaksi\Transbarang;
 use App\Livewire\Transaksi\Transkafe;
 use App\Livewire\UserManagement;
@@ -30,3 +31,4 @@ Route::get('/datakafe', Datamenukafe::class)->name('datakafe');
 
 Route::get('/transaksibarang', Transbarang::class)->name('transbarang');
 Route::get('/transaksikafe', Transkafe::class)->name('orders');
+Route::get('/transaksibooking', Transaksibooking::class)->name('orders');
