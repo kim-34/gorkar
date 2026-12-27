@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Login;
 use App\Livewire\Master\Dataadmin;
 use App\Livewire\Master\Databarang;
 use App\Livewire\Master\Dataevent;
@@ -31,4 +32,5 @@ Route::get('/datakafe', Datamenukafe::class)->name('datakafe');
 
 Route::get('/transaksibarang', Transbarang::class)->name('transbarang');
 Route::get('/transaksikafe', Transkafe::class)->name('orders');
-Route::get('/transaksibooking', Transaksibooking::class)->name('orders');
+
+Route::view('/login', 'livewire.login')->name('login');
