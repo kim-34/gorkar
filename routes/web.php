@@ -9,6 +9,7 @@ use App\Livewire\Master\Dataklub;
 use App\Livewire\Master\Datalapangan;
 use App\Livewire\Master\Datamember;
 use App\Livewire\Master\Datamenukafe;
+use App\Livewire\Transaksi\Transaksibooking;
 use App\Livewire\Transaksi\Transbarang;
 use App\Livewire\Transaksi\Transkafe;
 use App\Livewire\UserManagement;
