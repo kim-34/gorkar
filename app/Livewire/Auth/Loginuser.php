@@ -15,13 +15,13 @@ use Livewire\Component;
 #[Title('Masuk | Dashboard GOR')]
 class Loginuser extends Component
 {
-    public string $email = '';
+    public string $nama = '';
     public string $password = '';
     public bool $remember = false;
     public function rules(): array
     {
         return [
-            'email' => ['required'],
+            'nama' => ['required'],
             'password' => ['required']
         ];
     }
@@ -30,18 +30,25 @@ class Loginuser extends Component
     {
         $this->validate();
 
+        $this->ensureIsNotRateLimited();
+
         if (! Auth::guard('admin')->attempt(
-            ['email' => $this->email, 'password' => $this->password],
+            ['nama' => $this->nama, 'password' => $this->password],
             $this->remember
         )) {
-            $this->addError('email', 'Email atau password salah.');
+            RateLimiter::hit($this->throttleKey(), 60); // decay 60 detik
+
+            $this->addError('nama', 'nama atau password salah.');
             $this->reset('password');
             return;
         }
 
+        RateLimiter::clear($this->throttleKey());
+
+        session()->regenerate();
+
         return $this->redirectRoute('transaksibooking', navigate: true);
     }
-
 
 
     protected function ensureIsNotRateLimited(): void
@@ -53,12 +60,12 @@ class Loginuser extends Component
         $second = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => "Terlalu banyak percobaan silahkan tunggu {$second} detik.",
+            'nama' => "Terlalu banyak percobaan silahkan tunggu {$second} detik.",
         ]);
     }
     protected function throttleKey(): string
     {
-        return 'admin|' . Str::transliterate(Str::lower($this->email) . '|' . request()->ip());
+        return 'admin|' . Str::transliterate(Str::lower($this->nama) . '|' . request()->ip());
     }
     #[Layout('layouts.guest')]
     public function render()

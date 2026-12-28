@@ -20,11 +20,11 @@
 
                  <form wire:submit="login">
                      <div class="mb-3">
-                         <label for="email" class="form-label fw-medium">email</label>
-                         <input type="text" id="email" wire:model="email"
-                             class="form-control @error('email') is-invalid @enderror" autocomplete="email"
-                             required autofocus>
-                         @error('email')
+                         <label for="nama" class="form-label fw-medium">Username</label>
+                         <input type="text" id="nama" wire:model="nama"
+                             class="form-control @error('nama') is-invalid @enderror" autocomplete="nama" required
+                             autofocus>
+                         @error('nama')
                              <div class="invalid-feedback">{{ $message }}</div>
                          @enderror
                      </div>
