@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             $this->master();
             $this->akunDemo();
             $this->transaksi();
+            $this->dataakses();
         });
     }
 
@@ -1504,5 +1505,137 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => $now,
             ],
         ]);
+    }
+
+    private function dataakses(): void
+    {
+
+        $now = now();
+        $dataaction = [
+            [
+                'kode' => 'ACT_BOOKING_LIST',
+                'nama' => 'Daftar Transaksi Booking',
+                'kategori_menu' => 'Transaksi',
+                'ismobile' => false,
+                'urutan' => 1,
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'ACT_BOOKING_CREATE',
+                'nama' => 'Buat Booking Baru',
+                'kategori_menu' => 'Transaksi',
+                'ismobile' => true,
+                'urutan' => 2,
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'ACT_BOOKING_CONFIRM',
+                'nama' => 'Konfirmasi Pembayaran',
+                'kategori_menu' => 'Transaksi',
+                'ismobile' => true,
+                'urutan' => 3,
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'ACT_ADMIN_USER',
+                'nama' => 'Kelola Akun Admin',
+                'kategori_menu' => 'Pengaturan',
+                'ismobile' => false,
+                'urutan' => 4,
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'ACT_REPORT_EXPORT',
+                'nama' => 'Ekspor Laporan Booking',
+                'kategori_menu' => 'Laporan',
+                'ismobile' => false,
+                'urutan' => 5,
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ];
+        DB::table('taction')->upsert(
+            $dataaction,
+            ['kode'],
+            ['nama', 'kategori_menu', 'ismobile', 'urutan', 'useru', 'updated_at']
+        );
+        $dataakses = [
+            [
+                'ref_kode' => 'ADM-001',
+                'ref_kode_akses' => 'ACT_BOOKING_LIST',
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'ref_kode' => 'ADM-001',
+                'ref_kode_akses' => 'ACT_BOOKING_CREATE',
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'ref_kode' => 'ADM-001',
+                'ref_kode_akses' => 'ACT_BOOKING_CONFIRM',
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'ref_kode' => 'ADM-001',
+                'ref_kode_akses' => 'ACT_ADMIN_USER',
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'ref_kode' => 'ADM-001',
+                'ref_kode_akses' => 'ACT_REPORT_EXPORT',
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'ref_kode' => 'ADM-002',
+                'ref_kode_akses' => 'ACT_BOOKING_LIST',
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'ref_kode' => 'ADM-002',
+                'ref_kode_akses' => 'ACT_BOOKING_CONFIRM',
+                'useri' => 'system',
+                'useru' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ];
+
+        DB::table('tacces')->upsert(
+            $dataakses,
+            ['ref_kode', 'ref_kode_akses'],
+            ['useru', 'updated_at']
+        );
     }
 }
