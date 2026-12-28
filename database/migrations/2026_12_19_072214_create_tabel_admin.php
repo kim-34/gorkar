@@ -16,10 +16,10 @@ return new class extends Migration
             $table->string('nama', 100);
             $table->string('email', 150)->unique()->nullable();
             $table->string('ref_mkaryawan', 100)->nullable();
-            $table->string('kata_sandi');
+            $table->string('password');
             $table->enum('peran', ['super_admin', 'venue_admin', 'cashier'])->default('venue_admin');
             $table->boolean('aktif')->default(true);
-            $table->string('token_ingat', 100)->nullable();
+            $table->rememberToken();
             $table->string('useri', 30)->nullable();   // kode pengguna/admin yang menginput data
             $table->string('useru', 30)->nullable();
             $table->boolean('void')->nullable();

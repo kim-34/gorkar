@@ -1,6 +1,6 @@
 <?php
 
-use App\Livewire\Login;
+use App\Livewire\Auth\Loginuser;
 use App\Livewire\Master\Dataadmin;
 use App\Livewire\Master\Databarang;
 use App\Livewire\Master\Dataevent;
@@ -12,25 +12,37 @@ use App\Livewire\Master\Datamenukafe;
 use App\Livewire\Transaksi\Transaksibooking;
 use App\Livewire\Transaksi\Transbarang;
 use App\Livewire\Transaksi\Transkafe;
-use App\Livewire\UserManagement;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
-Route::get('/users', UserManagement::class)->name('users');
+Route::get('/login', Loginuser::class)->middleware('guest:admin')->name('login');
 
-Route::get('/datagor', Datagor::class)->name('datagor');
-Route::get('/datalapangan', Datalapangan::class)->name('datalap');
-Route::get('/databarang', Databarang::class)->name('databarang');
-Route::get('/dataevent', Dataevent::class)->name('dataevent');
-Route::get('/dataklub', Dataklub::class)->name('dataklub');
-Route::get('/datamember', Datamember::class)->name('datamember');
-Route::get('/dataadmin', Dataadmin::class)->name('dataadmin');
-Route::get('/datakafe', Datamenukafe::class)->name('datakafe');
+Route::middleware('auth:admin')->group(function () {
+    Route::get('/', Transaksibooking::class);
+
+    Route::get('/datagor', Datagor::class)->name('datagor');
+    Route::get('/datalapangan', Datalapangan::class)->name('datalap');
+    Route::get('/databarang', Databarang::class)->name('databarang');
+    Route::get('/dataevent', Dataevent::class)->name('dataevent');
+    Route::get('/dataklub', Dataklub::class)->name('dataklub');
+    Route::get('/datamember', Datamember::class)->name('datamember');
+    Route::get('/dataadmin', Dataadmin::class)->name('dataadmin');
+    Route::get('/datakafe', Datamenukafe::class)->name('datakafe');
 
 
-Route::get('/transaksibarang', Transbarang::class)->name('transbarang');
-Route::get('/transaksikafe', Transkafe::class)->name('orders');
+    Route::get('/transaksibarang', Transbarang::class)->name('transbarang');
+    Route::get('/transaksikafe', Transkafe::class)->name('transkafe');
+    Route::get('/transaksibooking', Transaksibooking::class)->name('transaksibooking');
 
-Route::view('/login', 'livewire.login')->name('login');
+
+    //logout
+    Route::post('/logout', function () {
+        Auth::guard('admin')->logout();
+        session()->invalidate();
+        session()->regenerateToken();
+        return redirect()->route('/login');
+    })->name('logout');
+});
