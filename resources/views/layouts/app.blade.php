@@ -19,6 +19,14 @@
         <nav class="app-header navbar navbar-expand bg-body">
             <div class="container-fluid">
                 <a class="nav-link" href="#" data-lte-toggle="sidebar"><i class="bi bi-list"></i></a>
+
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        @auth('admin')
+                            <livewire:auth.logout />
+                        @endauth
+                    </li>
+                </ul>
             </div>
         </nav>
 
