@@ -861,7 +861,7 @@ class DatabaseSeeder extends Seeder
             [
                 'kode' => 'ADM-001',
                 'kode_gor' => null,
-                'nama' => 'Super Admin',
+                'nama' => 'admin1',
                 'email' => 'admin@gor.test',
                 'password' => $sandiAdmin,
                 'peran' => 'super_admin',
@@ -875,7 +875,7 @@ class DatabaseSeeder extends Seeder
             [
                 'kode' => 'ADM-002',
                 'kode_gor' => 'GOR-002',
-                'nama' => 'Admin Prime Arena',
+                'nama' => 'admin2',
                 'email' => 'admin.prime@gor.test',
                 'password' => $sandiAdmin,
                 'peran' => 'venue_admin',

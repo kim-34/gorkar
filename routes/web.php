@@ -2,11 +2,12 @@
 
 use App\Livewire\Auth\Loginuser;
 use App\Livewire\Master\Dataadmin;
-use App\Livewire\Master\Databarang;
+
 use App\Livewire\Master\Dataevent;
 use App\Livewire\Master\Datagor;
 use App\Livewire\Master\Dataklub;
 use App\Livewire\Master\Datalapangan;
+use App\Livewire\Master\Datambarang;
 use App\Livewire\Master\Datamember;
 use App\Livewire\Master\Datamenukafe;
 use App\Livewire\Transaksi\Transaksibooking;
@@ -25,7 +26,7 @@ Route::middleware('auth:admin')->group(function () {
 
     Route::get('/datagor', Datagor::class)->name('datagor');
     Route::get('/datalapangan', Datalapangan::class)->name('datalap');
-    Route::get('/databarang', Databarang::class)->name('databarang');
+    Route::get('/databarang', Datambarang::class)->name('databarang');
     Route::get('/dataevent', Dataevent::class)->name('dataevent');
     Route::get('/dataklub', Dataklub::class)->name('dataklub');
     Route::get('/datamember', Datamember::class)->name('datamember');
