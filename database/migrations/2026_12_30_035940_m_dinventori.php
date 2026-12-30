@@ -15,7 +15,8 @@ return new class extends Migration
             $table->decimal('jumlah', 18, 4)->nullable(); // sesuaikan presisi jika perlu
             $table->string('ref_mmgudang', 50)->nullable();
             $table->string('ref_magen', 50)->nullable();
-            $table->timestamps();
+            $table->dateTime('datei')->useCurrent();
+            $table->dateTime('dateu')->nullable();
 
             $table->foreign('ref_magen')
                 ->references('kode') // ganti sesuai nama kolom pada unique key magen_kode_key

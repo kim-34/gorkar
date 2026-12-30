@@ -14,14 +14,16 @@ return new class extends Migration
     {
         Schema::create('m_dinventot', function (Blueprint $table) {
             $table->id();
-            $table->timestamp('datei', 6)->nullable();
+            
             $table->string('ref_mbarang', 50)->nullable();
             $table->string('ref_mmgudang', 50)->nullable();
             $table->string('ref_magen', 50)->nullable();
             $table->string('useri', 50)->nullable();
             $table->string('useru', 50)->nullable();
-            $table->timestamp('dateu')->nullable();
+            
             $table->date('tglstok')->nullable();
+            $table->dateTime('datei')->useCurrent();
+            $table->dateTime('dateu')->nullable();
         });
 
         DB::statement('ALTER TABLE m_dinventot ADD COLUMN jumlah numeric NULL');

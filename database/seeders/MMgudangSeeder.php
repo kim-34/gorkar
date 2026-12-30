@@ -15,14 +15,14 @@ class MMgudangSeeder extends Seeder
             [
                 'kode' => 'GDG-01',
                 'nama' => 'Gudang Pusat',
-                'ref_magen' => 'AGN-01',
+                'ref_magen' => 'GOR-002',
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
             [
                 'kode' => 'GDG-02',
                 'nama' => 'Gudang Barat',
-                'ref_magen' => 'AGN-02',
+                'ref_magen' => 'GOR-001',
                 'created_at' => $now,
                 'updated_at' => $now,
             ],

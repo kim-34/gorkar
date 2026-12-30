@@ -13,14 +13,14 @@ class MagenSeeder extends Seeder
 
         DB::table('magen')->insert([
             [
-                'kode' => 'AGN-01',
+                'kode' => 'GOR-002',
                 'nama' => 'Agen Utama Pusat',
                 'aktif' => true,
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
             [
-                'kode' => 'AGN-02',
+                'kode' => 'GOR-001',
                 'nama' => 'Agen Cabang Barat',
                 'aktif' => true,
                 'created_at' => $now,

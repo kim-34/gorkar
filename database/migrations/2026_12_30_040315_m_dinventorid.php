@@ -24,7 +24,8 @@ return new class extends Migration
 
             $table->string('useri', 50)->nullable();
             $table->string('useru', 50)->nullable();
-            $table->timestamps();
+            $table->dateTime('datei')->useCurrent();
+            $table->dateTime('dateu')->nullable();
 
             $table->foreign('ref_magen')
                 ->references('kode') // ganti sesuai nama kolom pada unique key magen_kode_key
