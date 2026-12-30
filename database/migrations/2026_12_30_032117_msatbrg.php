@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('ket', 255)->nullable();
             $table->string('nama', 100)->nullable();
             $table->smallInteger('urutan')->nullable(); // int2
-            $table->string('kode', 100)->nullable();
+            $table->string('kode', 100)->unique();
             $table->boolean('def')->default(false); // bool
 
             $table->float('p')->nullable(); // float4
