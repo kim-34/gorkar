@@ -25,7 +25,8 @@ return new class extends Migration
             $table->string('useri', 30)->nullable();   // kode pengguna/admin yang menginput data
             $table->string('useru', 30)->nullable();    // kode pengguna/admin yang terakhir mengubah data
             $table->boolean('validasi')->nullable(); // status validasi data
-            $table->boolean('void')->default(false); // status data void
+            $table->boolean('void')->default(false);
+            $table->string('ref_magen', 30)->nullable();
             $table->timestamps();
         });
     }

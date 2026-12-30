@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('mbarang', function (Blueprint $table) {
             $table->id();
             $table->string('kode', '30')->unique();
-            $table->string('Nama', '255');
+            $table->string('nama', '255');
             $table->string('ref_jenisbarang', '30')->nullable();
             $table->string('ref_mkategori', '30')->nullable();
             $table->text('ket');

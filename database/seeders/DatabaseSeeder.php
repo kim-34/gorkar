@@ -30,6 +30,13 @@ class DatabaseSeeder extends Seeder
             $this->transaksi();
             $this->dataakses();
         });
+        $this->call([
+    \Database\Seeders\MjenisbarangKategoriSeeder::class,
+    \Database\Seeders\MbarangSeeder::class,
+    \Database\Seeders\MagenSeeder::class,
+    \Database\Seeders\MMgudangSeeder::class,
+    \Database\Seeders\MsatbrgSeeder::class
+]);
     }
 
     /* ============================================================
@@ -1638,4 +1645,5 @@ class DatabaseSeeder extends Seeder
             ['useru', 'updated_at']
         );
     }
+
 }

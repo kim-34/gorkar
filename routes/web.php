@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Auth\Loginuser;
+use App\Livewire\Gudang\Barangmasuk;
 use App\Livewire\Master\Dataadmin;
 
 use App\Livewire\Master\Dataevent;
@@ -37,6 +38,8 @@ Route::middleware('auth:admin')->group(function () {
     Route::get('/transaksibarang', Transbarang::class)->name('transbarang');
     Route::get('/transaksikafe', Transkafe::class)->name('transkafe');
     Route::get('/transaksibooking', Transaksibooking::class)->name('transaksibooking');
+
+    Route::get('/Gudang/barangmasuk', Barangmasuk::class)->name('barangmasuk');
 
 
     //logout
