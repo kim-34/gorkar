@@ -216,6 +216,31 @@
 
                             </ul>
                         </li>
+
+                        @php
+                            $databarang = request()->routeIs('jenishargabarang');
+                        @endphp
+                        <li class="nav-item {{ $mastergudang ? 'menu-open' : '' }}">
+
+                            <a href="#" class="nav-link {{ $mastergudang ? 'active' : '' }}">
+                                <i class="nav-icon bi bi-cart"></i>
+                                <p>
+                                    Data Barang
+                                    <i class="nav-arrow bi bi-chevron-right"></i>
+                                </p>
+                            </a>
+
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ route('jenishargabarang') }}"
+                                        class="nav-link {{ request()->routeIs('barangmasuk') ? 'active' : '' }}">
+                                        <i class="nav-icon bi bi-circle"></i>
+                                        <p>Harga Barang</p>
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </li>
                     </ul>
                 </nav>
             </div>
