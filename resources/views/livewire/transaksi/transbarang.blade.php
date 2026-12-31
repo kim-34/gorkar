@@ -277,41 +277,39 @@
                             <div class="alert alert-danger py-2">{{ $message }}</div>
                         @enderror
                         <div class="list-group">
-                            @php $listBarang = $this->databarang; @endphp
+                            @php
+                                $listBarang = $this->databarang;
+                            @endphp
 
                             @forelse ($listBarang as $barang)
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-2"
-                                    wire:key="barang-{{ $barang->kode }}-{{ $barang->varian_kode ?? 'no-varian' }}">
+                                    wire:key="barang-{{ $barang->kode }}">
+
                                     <span class="text-truncate">
                                         {{ $barang->nama }}
-                                        @if ($barang->nama_varian)
-                                            - {{ $barang->nama_varian }}
-                                        @endif
                                     </span>
 
                                     <div class="d-flex align-items-center gap-2 flex-shrink-0">
 
                                         <small class="text-muted text-nowrap">
-                                            ({{ $barang->varian_stok ?? ($barang->stok ?? 0) }}
-                                            @if ($barang->satuan)
-                                                ,{{ $barang->satuan }}
-                                            @endif)
+                                            {{ $barang->satuan }}
                                         </small>
-                                        <button type="button" class="btn btn-sm btn-outline-primary"
-                                            wire:click="addchart('{{ $barang->kode }}', 'rent', '{{ $barang->varian_kode }}')">
-                                            Sewa
+
+                                        <small class="text-muted text-nowrap">
+                                            Rp {{ number_format($barang->harga, 0, ',', '.') }}
+                                        </small>
+
+                                        <button type="button" class="btn btn-sm btn-primary"
+                                            wire:click="addchart('{{ $barang->kode }}', 'purchase')">
+                                            Beli
                                         </button>
 
-                                        @if ($barang->harga_beli)
-                                            <button type="button" class="btn btn-sm btn-primary"
-                                                wire:click="addchart('{{ $barang->kode }}', 'purchase', '{{ $barang->varian_kode }}')">
-                                                Beli
-                                            </button>
-                                        @endif
                                     </div>
                                 </div>
                             @empty
-                                <div class="text-muted">Barang tidak ditemukan</div>
+                                <div class="text-muted p-2">
+                                    Barang tidak ditemukan
+                                </div>
                             @endforelse
 
                             <div class="mt-2">

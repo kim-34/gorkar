@@ -151,6 +151,19 @@
                                 @enderror
                             </div>
                         </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Jenis Customer</label>
+                            <select class="form-select @error('ref_jeniscust') is-invalid @enderror"
+                                wire:model='ref_jeniscust' required>
+                                <option value="">-- Pilih Jenis Customer --</option>
+                                @foreach ($jeniscust as $item)
+                                    <option value="{{ $item->kode }}">{{ $item->nama }}</option>
+                                @endforeach
+                            </select>
+                            @error('ref_jeniscust')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
                         {{-- <div class="col-12 mb-3">
                             <label class="form-label">Foto</label>
@@ -226,7 +239,7 @@
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Detail Gor</h5>
+                    <h5 class="modal-title">Detail Member</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
@@ -271,17 +284,8 @@
                                     </tr>
 
                                     <tr>
-                                        <th>URL</th>
-                                        <td>
-                                            @if ($detail->url)
-                                                <a href="{{ $detail->url }}" target="_blank"
-                                                    rel="noopener noreferrer">
-                                                    {{ $detail->url }}
-                                                </a>
-                                            @else
-                                                -
-                                            @endif
-                                        </td>
+                                        <th>Jenis Customer</th>
+                                        <td>{{ $detail->jeniscust?->nama }}</td>
                                     </tr>
                                 </table>
                             </div>

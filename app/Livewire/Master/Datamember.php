@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Master;
 
+use App\Models\Customer\Modeljeniscustomer;
 use App\Models\Modeldatamember;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Locked;
 use Illuminate\Support\Str;
@@ -25,6 +27,7 @@ class Datamember extends Component
 
     public ?string $voiddata = null;
     public ?string $validasidata = null;
+    public ?string $ref_jeniscust = '';
     public $search = '';
 
     public ?Modeldatamember $detail = null;
@@ -36,7 +39,8 @@ class Datamember extends Component
             'nama',
             'email',
             'telepon',
-            'kata_sandi'
+            'kata_sandi',
+            'ref_jeniscust'
         ]);
         $this->resetValidation();
         $this->formkey++;
@@ -46,6 +50,7 @@ class Datamember extends Component
     {
         return [
             'nama' => ['required', 'string'],
+            'ref_jeniscust' => ['required', 'string'],
             'email' => [
                 'nullable',
                 'string',
@@ -108,15 +113,18 @@ class Datamember extends Component
         $data = [
             'nama' => $item['nama'],
             'email' => $item['email'],
-            'telepon' => $item['telepon']
+            'telepon' => $item['telepon'],
+            'ref_jeniscust' => $item['ref_jeniscust']
         ];
         if ($this->kode) {
             if (filled($item['kata_sandi'])) {
                 $data['kata_sandi'] = Hash::make($item['kata_sandi']);
             }
+            $data['useru']=Auth::user('admin')->nama;
             $update = Modeldatamember::where('kode', $this->kode);
             $update->update($data);
         } else {
+            $data['useri']=Auth::user('admin')->nama;
             $data['kode'] = 'PGN-' . strtoupper(Str::random(6));
             $data['kata_sandi'] = Hash::make($item['kata_sandi']);
             Modeldatamember::create($data);
@@ -132,6 +140,7 @@ class Datamember extends Component
         $this->nama = $data['nama'];
         $this->email = $data['email'];
         $this->telepon = $data['telepon'];
+        $this->ref_jeniscust = $data['ref_jeniscust'];
         $this->dispatch('show-member-modal');
     }
     public function detaildata(int $id): void
@@ -152,7 +161,10 @@ class Datamember extends Component
                         ->orWhere('email', 'like', '%' . $this->search . '%');
                 })
                 ->latest()
-                ->paginate(10)
+                ->paginate(10),
+            'jeniscust' => Modeljeniscustomer::query()
+                ->select('kode', 'nama')
+                ->get()
         ])->layout('layouts.app');
     }
 }
