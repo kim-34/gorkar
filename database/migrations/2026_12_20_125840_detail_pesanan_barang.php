@@ -18,6 +18,7 @@ return new class extends Migration
             $table->enum('jenis_transaksi', ['rent', 'purchase']);
             $table->string('nama_barang', 200);                 // disalin, agar riwayat tidak berubah
             $table->decimal('harga_satuan', 12, 2);             // disalin
+            $table->string('ref_msatbrg',20)->nullable();
             $table->unsignedInteger('jumlah');
             $table->decimal('subtotal', 12, 2);
             $table->string('useri', 30)->nullable();   // kode pengguna/admin yang menginput data

@@ -177,37 +177,19 @@ class Transbarang extends Component
     #[Computed]
     public function databarang()
 {
-    $varianTable = (new Modelvarianbarang())->getTable(); // ganti Modelvarian sesuai nama class model Anda
 
-    return Modeldatabarang::query()
-        ->leftJoin($varianTable, function ($join) use ($varianTable) {
-    $join->on("{$varianTable}.kode_barang_sewa", '=', 'barang_sewa.kode')
-        ->where('barang_sewa.punya_varian', true);
-        })
+     return DB::table('m_mjeniscustomer as ms')
+        ->leftJoin('m_mjenisharga as mh', 'ms.kode', '=', 'mh.ref_mjeniscustomer')
+        ->join('mbarang as mb', 'mb.kode', '=', 'mh.ref_mbarang')
+        ->join('msatbrg', 'msatbrg.kode', '=', 'mh.ref_msatbrg')
+        // ->where('ms.kode', $this->kode_pengguna)
+        ->where('mh.ref_magen', $this->kodegor)
         ->select(
-            'barang_sewa.kode',
-            'barang_sewa.kode_gor',
-            'barang_sewa.nama',
-            'barang_sewa.stok',
-            'barang_sewa.satuan',
-            'barang_sewa.satuan',
-            'barang_sewa.harga_beli',
-            'barang_sewa.harga_sewa',
-            "{$varianTable}.kode as varian_kode",
-            "{$varianTable}.kode_barang_sewa",
-            "{$varianTable}.nama_varian",
-            "{$varianTable}.stok as varian_stok",
-            "{$varianTable}.harga_sewa AS varian_harga_sewa",
+            'mh.ref_mbarang as kode',
+            'mb.nama',
+            'msatbrg.nama as satuan',
+            'mh.harga'
         )
-        ->where(function ($q) use ($varianTable) {
-            $q->where('barang_sewa.nama', 'like', '%' . $this->cariBarang . '%')
-                ->orWhere("{$varianTable}.nama_varian", 'ilike', '%' . $this->cariBarang . '%');
-        })
-        ->when(filled($this->kodegor), function ($q) {
-            $q->where('barang_sewa.kode_gor', $this->kodegor);
-        })
-        ->orderBy('barang_sewa.nama')
-        ->orderBy("{$varianTable}.nama_varian")
         ->paginate(10, pageName: 'caribarangPage');
 }
     public function updatingCariBarang(): void
