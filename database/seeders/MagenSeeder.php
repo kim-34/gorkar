@@ -25,28 +25,7 @@ class MagenSeeder extends Seeder
                 'aktif' => true,
                 'created_at' => $now,
                 'updated_at' => $now,
-            ],
-            [
-                'kode' => 'AGN-03',
-                'nama' => 'Agen Cabang Timur',
-                'aktif' => true,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            [
-                'kode' => 'AGN-04',
-                'nama' => 'Agen Cabang Utara',
-                'aktif' => true,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            [
-                'kode' => 'AGN-05',
-                'nama' => 'Agen Cabang Selatan',
-                'aktif' => false,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
+            ]
         ]);
     }
 }

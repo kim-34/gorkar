@@ -150,12 +150,11 @@ class Transbarang extends Component
 
 
     public function voidmodal(string $kode): void
-    {
-        $this->voiddata = $kode;
-        $this->dispatch('show-status-modal');
-           $this->reset('voiddata');
-           session()->flash('success','Data berhasil di void');
-    }
+{
+    $this->reset('validasiData');
+    $this->voiddata = $kode;
+    $this->dispatch('show-status-modal');
+}
     public function prosesvoid(): void
     {
         if (!$this->voiddata) {
@@ -187,10 +186,27 @@ class Transbarang extends Component
         ->select(
             'mh.ref_mbarang as kode',
             'mb.nama',
+            'msatbrg.kode as kode_satuan',
             'msatbrg.nama as satuan',
             'mh.harga'
         )
         ->paginate(10, pageName: 'caribarangPage');
+}
+
+private function queryHarga()
+{
+    return DB::table('m_mjenisharga as mh')
+        ->join('mbarang as mb', 'mb.kode', '=', 'mh.ref_mbarang')
+        ->join('msatbrg as ms', 'ms.kode', '=', 'mh.ref_msatbrg')
+        ->where('mh.ref_magen', $this->kodegor)
+        // ->where('mh.ref_mjeniscustomer', $this->jenisCustomer())
+        ->select(
+            'mh.ref_mbarang as kode',
+            'mh.ref_msatbrg as kode_satuan',
+            'mb.nama',
+            'ms.nama as satuan',
+            'mh.harga'
+        );
 }
     public function updatingCariBarang(): void
     {
@@ -198,53 +214,32 @@ class Transbarang extends Component
     }
 
 
-    public function addchart(string $kodeBarang, string $tipe, ?string $kodeVarian = null): void
+    public function addchart(string $kodeBarang, string $kodeSatuan): void
 {
-    abort_unless(in_array($tipe, ['rent', 'purchase'], true), 422);
     $this->resetErrorBag('stok');
 
-    $barang = Modeldatabarang::where('kode', $kodeBarang)->firstOrFail();
+    // harga diambil ulang dari m_mjenisharga, bukan dari browser
+    $barang = $this->queryHarga()
+        ->where('mh.ref_mbarang', $kodeBarang)
+        ->where('mh.ref_msatbrg', $kodeSatuan)
+        ->first();
 
-    $varian = null;
-    if ($barang->punya_varian) {
-        if (blank($kodeVarian)) {
-            $this->addError('stok', "Varian {$barang->nama} belum tersedia.");
-            return;
-        }
-        $varian = $barang->varians()->where('kode', $kodeVarian)->firstOrFail();
-    }
-
-    $harga = (int) ($tipe === 'purchase'
-        ? $barang->harga_beli
-        : ($varian?->harga_sewa ?? $barang->harga_sewa));
-
-    if ($harga <= 0) {
-        $this->addError('stok', "{$barang->nama} tidak tersedia untuk transaksi ini.");
+    if (! $barang || $barang->harga <= 0) {
+        $this->addError('stok', 'Harga barang tidak tersedia.');
         return;
     }
 
-    $stok = (int) ($varian ? $varian->stok : $barang->stok);
-    $sudahDipilih = collect($this->pesanan)
-        ->where('kode_barang_sewa', $barang->kode)
-        ->where('kode_varian_barang_sewa', $varian?->kode)
-        ->sum('jumlah');
-
-    if ($sudahDipilih + 1 > $stok) {
-        $this->addError('stok', "Stok {$barang->nama} tidak cukup.");
-        return;
-    }
-
-    $key = "{$barang->kode}|{$tipe}|{$varian?->kode}";
+    $key = "{$barang->kode}|{$barang->kode_satuan}";
     $jumlah = ($this->pesanan[$key]['jumlah'] ?? 0) + 1;
+    $harga = (int) $barang->harga;
 
     $this->pesanan[$key] = [
         'key'                     => $key,
         'kode_barang_sewa'        => $barang->kode,
-        'kode_varian_barang_sewa' => $varian?->kode,
-        'jenis_transaksi'         => $tipe,
-        'nama_barang'             => $barang->nama . ($varian
-            ? " ({$varian->nama_varian})"
-            : ($barang->satuan ? " ({$barang->satuan})" : '')),
+        'kode_varian_barang_sewa' => null,
+        'kode_satuan'             => $barang->kode_satuan,
+        'jenis_transaksi'         => 'purchase',
+        'nama_barang'             => "{$barang->nama} ({$barang->satuan})",
         'harga_satuan'            => $harga,
         'jumlah'                  => $jumlah,
         'subtotal'                => $harga * $jumlah,
@@ -316,6 +311,7 @@ public function save(): void
         'pesanan' => 'required|array|min:1',
         'pesanan.*.jenis_transaksi' => 'required|in:rent,purchase',
         'pesanan.*.jumlah' => 'required|integer|min:1',
+        'pesanan.*.kode_satuan' => 'required',
     ], [
         'pesanan.required' => 'Pilih minimal satu barang.',
     ]);
@@ -327,48 +323,30 @@ public function save(): void
         $dipakai = [];
 
         foreach ($this->pesanan as $item) {
-            $barang = Modeldatabarang::where('kode', $item['kode_barang_sewa'])
-                ->where('kode_gor', $this->kodegor)
-                ->first();
+            $barang = $this->queryHarga()
+    ->where('mh.ref_mbarang', $item['kode_barang_sewa'])
+    ->where('mh.ref_msatbrg', $item['kode_satuan'] ?? null)
+    ->first();
 
-            if (!$barang) {
-                throw ValidationException::withMessages([
-                    'pesanan' => "{$item['nama_barang']} tidak ada di GOR ini.",
-                ]);
-            }
+if (! $barang || $barang->harga <= 0) {
+    throw ValidationException::withMessages([
+        'pesanan' => "{$item['nama_barang']} tidak punya harga untuk GOR/member ini.",
+    ]);
+}
 
-            $varian = $barang->punya_varian
-                ? $barang->varians()->where('kode', $item['kode_varian_barang_sewa'])->first()
-                : null;
+$harga = (int) $barang->harga;
+$jumlah = (int) $item['jumlah'];
 
-            $tipe = $item['jenis_transaksi'];
-            $jumlah = (int) $item['jumlah'];
-            $harga = (int) ($tipe === 'purchase'
-                ? $barang->harga_beli
-                : ($varian?->harga_sewa ?? $barang->harga_sewa));
-
-            // sewa + beli barang yang sama memakai satu stok
-            $idStok = $barang->kode . '|' . $varian?->kode;
-            $dipakai[$idStok] = ($dipakai[$idStok] ?? 0) + $jumlah;
-            $stok = (int) ($varian ? $varian->stok : $barang->stok);
-
-            if (($barang->punya_varian && !$varian) || $harga <= 0 || $dipakai[$idStok] > $stok) {
-                throw ValidationException::withMessages([
-                    'pesanan' => "{$item['nama_barang']} tidak tersedia atau stok kurang.",
-                ]);
-            }
-
-            $details[] = [
-                'kode_barang_sewa' => $barang->kode,
-                'kode_varian_barang_sewa' => $varian?->kode,
-                'jenis_transaksi' => $tipe,
-                'nama_barang' => $item['nama_barang'],
-                'harga_satuan' => $harga,
-                'jumlah' => $jumlah,
-                'subtotal' => $harga * $jumlah,
-                // 'useri' => $user,
-                // 'useru' => $user,
-            ];
+$details[] = [
+    'kode_barang_sewa'        => $barang->kode,
+    'kode_varian_barang_sewa' => null,
+    'kode_satuan'             => $barang->kode_satuan,
+    'jenis_transaksi'         => 'purchase',
+    'nama_barang'             => $item['nama_barang'],
+    'harga_satuan'            => $harga,
+    'jumlah'                  => $jumlah,
+    'subtotal'                => $harga * $jumlah,
+];
         }
 
         $dataHeader = [
@@ -488,13 +466,11 @@ public function prosesvalidasi():void{
                 $q->where('status', $this->kodestatus);
             })
             ->when($this->search, function ($q) {
-                $q->where('kode', 'like', '%' . $this->search . '%')
-                    ->orWhereHas('users', function ($q2) {
-                        $q2->where('nama', 'like', '%' . $this->search . '%');
-                    })
-                    ->orWhereHas('gor', function ($q3) {
-                        $q3->where('nama', 'like', '%' . $this->search . '%');
-                    });
+                $q->where(function ($s) {
+                    $s->where('kode', 'ilike', "%{$this->search}%")
+                        ->orWhereHas('users', fn ($u) => $u->where('nama', 'ilike', "%{$this->search}%"))
+                        ->orWhereHas('gor', fn ($g) => $g->where('nama', 'ilike', "%{$this->search}%"));
+                });
             })
             ->when($this->caritanggal, function ($q) {
                 $q->whereDate('tanggal_pesanan', $this->caritanggal);

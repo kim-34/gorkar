@@ -300,7 +300,7 @@
                                         </small>
 
                                         <button type="button" class="btn btn-sm btn-primary"
-                                            wire:click="addchart('{{ $barang->kode }}', 'purchase')">
+                                            wire:click="addchart('{{ $barang->kode }}', '{{ $barang->kode_satuan }}')">
                                             Beli
                                         </button>
 
@@ -384,6 +384,9 @@
                         </div>
 
                         <div class="table-responsive">
+                            @error('pesanan')
+                                <div class="alert alert-danger py-2">{{ $message }}</div>
+                            @enderror
                             <table class="table table-bordered align-middle">
                                 <thead>
                                     <tr>

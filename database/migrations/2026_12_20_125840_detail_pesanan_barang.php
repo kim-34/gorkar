@@ -26,8 +26,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('kode_pesanan_barang')->references('kode')->on('pesanan_barang')->cascadeOnUpdate();
-            $table->foreign('kode_barang_sewa')->references('kode')->on('barang_sewa')->nullOnUpdate();
-            $table->foreign('kode_varian_barang_sewa')->references('kode')->on('varian_barang_sewa')->nullOnUpdate();
+            // $table->foreign('kode_barang_sewa')->references('kode')->on('barang_sewa')->nullOnUpdate();
+            // $table->foreign('kode_varian_barang_sewa')->references('kode')->on('varian_barang_sewa')->nullOnUpdate();
         });
     }
 
