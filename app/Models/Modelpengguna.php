@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
     'nama',
     'email',
     'telepon',
+    'ref_jeniscust',
     'kata_sandi',
     'email_terverifikasi_pada',
     'validasi',

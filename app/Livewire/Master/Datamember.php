@@ -42,6 +42,7 @@ class Datamember extends Component
             'kata_sandi',
             'ref_jeniscust'
         ]);
+        $this->ref_jeniscust='';
         $this->resetValidation();
         $this->formkey++;
     }
