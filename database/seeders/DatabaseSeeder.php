@@ -35,7 +35,8 @@ class DatabaseSeeder extends Seeder
     \Database\Seeders\MbarangSeeder::class,
     \Database\Seeders\MagenSeeder::class,
     \Database\Seeders\MMgudangSeeder::class,
-    \Database\Seeders\MsatbrgSeeder::class
+    \Database\Seeders\MsatbrgSeeder::class,
+    \Database\Seeders\Jeniscustomerseeder::class
 ]);
     }
 

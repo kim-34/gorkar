@@ -150,7 +150,7 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Gor</label>
-                            <select class="form-select @error('kodegor') is-invalid @enderror" wire:model="kodegor"
+                            <select class="form-select @error('kodegor') is-invalid @enderror" wire:model.live="kodegor"
                                 required>
                                 <option value="">-- Pilih gor --</option>
                                 @foreach ($this->datagor as $data)
@@ -178,6 +178,12 @@
                                             </div>
                                         </div>
 
+                                        @error('pesanan')
+                                            <div class="alert alert-danger py-2">{{ $message }}</div>
+                                        @enderror
+                                        @error('pesanan.*')
+                                            <div class="alert alert-danger py-2">{{ $message }}</div>
+                                        @enderror
                                         <!-- Tabel Responsif -->
                                         <div class="table-responsive">
                                             <table class="table table-striped table-hover align-middle mb-0">
@@ -188,6 +194,8 @@
                                                         <th scope="col">Status</th>
                                                         <th scope="col" class="text-center">Qty</th>
                                                         <th scope="col" class="text-end">Harga</th>
+                                                        <th scope="col" class="text-end">Lama</th>
+                                                        <th scope="col" class="text-end">Qty</th>
                                                         <th scope="col" class="text-end">Aksi</th>
                                                     </tr>
                                                 </thead>
@@ -216,6 +224,22 @@
                                                             </td>
                                                             <td class="text-end">Rp
                                                                 {{ number_format($item['harga_satuan'], 0, ',', '.') }}
+                                                            </td>
+                                                            <td style="width: 140px">
+                                                                @if ($item['jenis_transaksi'] === 'rent')
+                                                                    <div class="input-group input-group-sm">
+                                                                        <input type="number" min="1"
+                                                                            class="form-control"
+                                                                            wire:model.live.blur="pesanan.{{ $item['key'] }}.lama">
+                                                                        <span
+                                                                            class="input-group-text">{{ $this::SATUAN_SEWA[$item['kode_satuan'] ?? ''] ?? '' }}</span>
+                                                                    </div>
+                                                                @else
+                                                                    -
+                                                                @endif
+                                                            </td>
+                                                            <td class="text-end">Rp
+                                                                {{ number_format($item['subtotal'], 0, ',', '.') }}
                                                             </td>
                                                             <td class="text-end text-nowrap">
                                                                 <button type="button" class="btn btn-sm btn-danger"
@@ -281,35 +305,36 @@
                                 $listBarang = $this->databarang;
                             @endphp
 
-                            @forelse ($listBarang as $barang)
-                                <div class="list-group-item d-flex justify-content-between align-items-center gap-2"
-                                    wire:key="barang-{{ $barang->kode }}">
+                            @error('stok')
+                                <div class="alert alert-danger py-2">{{ $message }}</div>
+                            @enderror
 
-                                    <span class="text-truncate">
-                                        {{ $barang->nama }}
-                                    </span>
+                            @forelse ($listBarang as $barang)
+                                @php
+                                    $sewa = isset($this::SATUAN_SEWA[$barang->kode_satuan]);
+                                @endphp
+
+                                <div class="list-group-item d-flex justify-content-between align-items-center gap-2"
+                                    wire:key="barang-{{ $barang->kode }}-{{ $barang->kode_satuan }}">
+
+                                    <span class="text-truncate">{{ $barang->nama }}</span>
 
                                     <div class="d-flex align-items-center gap-2 flex-shrink-0">
-
-                                        <small class="text-muted text-nowrap">
-                                            {{ $barang->satuan }}
-                                        </small>
+                                        <small class="text-muted text-nowrap">{{ $barang->satuan }}</small>
 
                                         <small class="text-muted text-nowrap">
                                             Rp {{ number_format($barang->harga, 0, ',', '.') }}
                                         </small>
 
-                                        <button type="button" class="btn btn-sm btn-primary"
+                                        <button type="button"
+                                            class="btn btn-sm {{ $sewa ? 'btn-info' : 'btn-primary' }}"
                                             wire:click="addchart('{{ $barang->kode }}', '{{ $barang->kode_satuan }}')">
-                                            Beli
+                                            {{ $sewa ? 'Sewa' : 'Beli' }}
                                         </button>
-
                                     </div>
                                 </div>
                             @empty
-                                <div class="text-muted p-2">
-                                    Barang tidak ditemukan
-                                </div>
+                                <div class="text-muted p-2">Barang tidak ditemukan</div>
                             @endforelse
 
                             <div class="mt-2">
@@ -384,9 +409,6 @@
                         </div>
 
                         <div class="table-responsive">
-                            @error('pesanan')
-                                <div class="alert alert-danger py-2">{{ $message }}</div>
-                            @enderror
                             <table class="table table-bordered align-middle">
                                 <thead>
                                     <tr>
@@ -394,28 +416,42 @@
                                         <th>Barang</th>
                                         <th>Jenis</th>
                                         <th class="text-center">Qty</th>
+                                        <th class="text-center">Lama</th>
                                         <th class="text-end">Harga</th>
                                         <th class="text-end">Subtotal</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($this->detail->detail_pesanan as $d)
+                                    @forelse ($this->detail->detail_pesanan as $d)
                                         <tr wire:key="detail-{{ $d->id }}">
                                             <td>{{ $loop->iteration }}</td>
                                             <td>{{ $d->nama_barang }}</td>
                                             <td>{{ $d->jenis_transaksi === 'rent' ? 'Sewa' : 'Beli' }}</td>
                                             <td class="text-center">{{ $d->jumlah }}</td>
-                                            <td class="text-end">Rp {{ number_format($d->harga_satuan, 0, ',', '.') }}
+                                            <td class="text-center text-nowrap">
+                                                @if ($d->jenis_transaksi === 'rent')
+                                                    {{ $d->lama }}
+                                                    {{ $this::SATUAN_SEWA[$d->ref_msatbrg ?? ''] ?? '' }}
+                                                @else
+                                                    -
+                                                @endif
                                             </td>
-                                            <td class="text-end">Rp {{ number_format($d->subtotal, 0, ',', '.') }}
-                                            </td>
+                                            
+                                            <td class="text-end text-nowrap">Rp
+                                                {{ number_format($d->harga_satuan, 0, ',', '.') }}</td>
+                                            <td class="text-end text-nowrap">Rp
+                                                {{ number_format($d->subtotal, 0, ',', '.') }}</td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted">Tidak ada barang.</td>
+                                        </tr>
+                                    @endforelse
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <th colspan="5" class="text-end">Total</th>
-                                        <th class="text-end">Rp
+                                        <th colspan="6" class="text-end">Total</th>
+                                        <th class="text-end text-nowrap">Rp
                                             {{ number_format($this->detail->total_harga, 0, ',', '.') }}</th>
                                     </tr>
                                 </tfoot>
