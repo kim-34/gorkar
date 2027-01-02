@@ -3,62 +3,113 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Faker\Factory as Faker;
-use Carbon\Carbon;
 
+/* Data fiktif tetap; NIK diawali 0000, bukan NIK KTP asli. */
 class MkaryawanSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    use MasterSeederSupport;
+
     public function run(): void
     {
-        // Menggunakan locale Indonesia agar nama, kota, dan nomor telepon realistis
-        $faker = Faker::create('id_ID');
+        $now = now();
 
-        $data = [];
-        $agamaList = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
-        $kelaminList = ['Laki-laki', 'Perempuan'];
-
-        // Generate 50 data dummy karyawan
-        for ($i = 0; $i < 50; $i++) {
-            $kelamin = $faker->randomElement($kelaminList);
-
-            // Sesuaikan nama dengan jenis kelamin
-            $nama = $kelamin === 'Laki-laki'
-                ? $faker->firstNameMale() . ' ' . $faker->lastName()
-                : $faker->firstNameFemale() . ' ' . $faker->lastName();
-
-            // Logika tanggal agar masuk akal (lahir -> masuk kerja -> diangkat tetap)
-            $tglLahir = $faker->dateTimeBetween('-45 years', '-20 years');
-            $tglMasuk = $faker->dateTimeBetween('-10 years', '-6 months');
-
-            // 80% karyawan sudah diangkat (3-12 bulan setelah tglmasuk), 20% masih kontrak (null)
-            $tglAngkat = $faker->boolean(80)
-                ? Carbon::instance($tglMasuk)->addMonths(rand(3, 12))->format('Y-m-d')
-                : null;
-
-            $data[] = [
-                'useri'       => 'admin',
-                'useru'       => null,
-                // NIK 16 digit unik sesuai standar KTP Indonesia (batas kolom 17)
-                'nik'         => $faker->unique()->numerify('33##############'),
-                'nama'        => substr($nama, 0, 200),
-                'tempatlahir' => $faker->city(),
-                'tgllahir'    => $tglLahir->format('Y-m-d'),
-                'kelamin'     => $kelamin,
-                'ref_magama'  => $faker->randomElement($agamaList),
-                // Batasi maksimal 20 karakter untuk nomor telepon
-                'phone'       => substr($faker->numerify('08##########'), 0, 20),
-                'tglmasuk'    => $tglMasuk->format('Y-m-d'),
-                'tglangkat'   => $tglAngkat,
-                'created_at'  => now(),
-                'updated_at'  => now(),
-            ];
-        }
-
-        // Insert batch agar proses seeding jauh lebih cepat
-        DB::table('mkaryawan')->insert($data);
+        $this->upsertMaster('mkaryawan', [
+            [
+                'nik' => '0000000000000001',
+                'nama' => 'Karyawan Demo Pusat',
+                'tempatlahir' => 'Surakarta',
+                'tgllahir' => '1990-05-10',
+                'kelamin' => 'Laki-laki',
+                'ref_magama' => 'Islam',
+                'phone' => '080000000001',
+                'tglmasuk' => '2019-01-02',
+                'tglangkat' => '2020-01-02',
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'nik' => '0000000000000002',
+                'nama' => 'Karyawan Demo Prime',
+                'tempatlahir' => 'Surakarta',
+                'tgllahir' => '1995-08-12',
+                'kelamin' => 'Perempuan',
+                'ref_magama' => 'Kristen',
+                'phone' => '080000000002',
+                'tglmasuk' => '2021-02-01',
+                'tglangkat' => '2022-02-01',
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'nik' => '0000000000000003',
+                'nama' => 'Karyawan Demo Kartini',
+                'tempatlahir' => 'Sukoharjo',
+                'tgllahir' => '1993-06-20',
+                'kelamin' => 'Laki-laki',
+                'ref_magama' => 'Islam',
+                'phone' => '080000000003',
+                'tglmasuk' => '2021-03-01',
+                'tglangkat' => '2022-03-01',
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'nik' => '0000000000000004',
+                'nama' => 'Kasir Demo Kartini',
+                'tempatlahir' => 'Karanganyar',
+                'tgllahir' => '1999-11-01',
+                'kelamin' => 'Perempuan',
+                'ref_magama' => 'Kristen',
+                'phone' => '080000000004',
+                'tglmasuk' => '2024-01-01',
+                'tglangkat' => null,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'nik' => '0000000000000005',
+                'nama' => 'Kasir Demo Prime',
+                'tempatlahir' => 'Surakarta',
+                'tgllahir' => '1998-10-11',
+                'kelamin' => 'Laki-laki',
+                'ref_magama' => 'Islam',
+                'phone' => '080000000005',
+                'tglmasuk' => '2024-02-01',
+                'tglangkat' => null,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'nik' => '0000000000000006',
+                'nama' => 'Petugas Gudang Demo',
+                'tempatlahir' => 'Surakarta',
+                'tgllahir' => '1997-09-21',
+                'kelamin' => 'Laki-laki',
+                'ref_magama' => 'Kristen',
+                'phone' => '080000000006',
+                'tglmasuk' => '2023-01-01',
+                'tglangkat' => '2024-01-01',
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ], ['nik']);
     }
 }

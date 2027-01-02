@@ -2,18 +2,17 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class MbarangSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    use MasterSeederSupport;
+
     public function run(): void
     {
-        $data = [
+        $now = now();
+
+        $this->upsertMaster('mbarang', [
             [
                 'kode' => 'BRG001',
                 'nama' => 'Raket Badminton',
@@ -23,6 +22,11 @@ class MbarangSeeder extends Seeder
                 'foto' => 'barang/raket-badminton.jpg',
                 'reguler' => true,
                 'nonstok' => false,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
                 'kode' => 'BRG002',
@@ -33,6 +37,11 @@ class MbarangSeeder extends Seeder
                 'foto' => 'barang/shuttlecock.jpg',
                 'reguler' => true,
                 'nonstok' => false,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
                 'kode' => 'BRG003',
@@ -43,6 +52,11 @@ class MbarangSeeder extends Seeder
                 'foto' => 'barang/bola-tenis.jpg',
                 'reguler' => true,
                 'nonstok' => false,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
                 'kode' => 'BRG004',
@@ -53,6 +67,11 @@ class MbarangSeeder extends Seeder
                 'foto' => 'barang/raket-tenis.jpg',
                 'reguler' => true,
                 'nonstok' => false,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
                 'kode' => 'BRG005',
@@ -63,6 +82,11 @@ class MbarangSeeder extends Seeder
                 'foto' => 'barang/bet-tenis-meja.jpg',
                 'reguler' => true,
                 'nonstok' => false,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
                 'kode' => 'BRG006',
@@ -73,6 +97,11 @@ class MbarangSeeder extends Seeder
                 'foto' => 'barang/bola-pingpong.jpg',
                 'reguler' => true,
                 'nonstok' => false,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
                 'kode' => 'BRG007',
@@ -83,6 +112,11 @@ class MbarangSeeder extends Seeder
                 'foto' => 'barang/net-badminton.jpg',
                 'reguler' => false,
                 'nonstok' => false,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
                 'kode' => 'BRG008',
@@ -93,6 +127,11 @@ class MbarangSeeder extends Seeder
                 'foto' => 'barang/air-mineral.jpg',
                 'reguler' => true,
                 'nonstok' => false,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
                 'kode' => 'BRG009',
@@ -103,6 +142,11 @@ class MbarangSeeder extends Seeder
                 'foto' => '',
                 'reguler' => false,
                 'nonstok' => true,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
                 'kode' => 'BRG010',
@@ -113,19 +157,42 @@ class MbarangSeeder extends Seeder
                 'foto' => '',
                 'reguler' => false,
                 'nonstok' => true,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
-        ];
-
-        foreach ($data as $item) {
-            DB::table('mbarang')->updateOrInsert(
-                ['kode' => $item['kode']],
-                array_merge($item, [
-                    'useri' => 'ADMIN',
-                    'useru' => 'ADMIN',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ])
-            );
-        }
+            [
+                'kode' => 'BRG011',
+                'nama' => 'Grip Raket',
+                'ref_jenisbarang' => 'JB006',
+                'ref_mkategori' => 'KT006',
+                'ket' => 'Aksesoris olahraga untuk penjualan',
+                'foto' => '',
+                'reguler' => true,
+                'nonstok' => false,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'kode' => 'BRG012',
+                'nama' => 'Pembersih Lantai',
+                'ref_jenisbarang' => 'JB005',
+                'ref_mkategori' => 'KT005',
+                'ket' => 'Cairan pembersih fasilitas GOR',
+                'foto' => '',
+                'reguler' => false,
+                'nonstok' => false,
+                'void' => false,
+                'useri' => 'SEEDER',
+                'useru' => 'SEEDER',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ], ['kode']);
     }
 }
